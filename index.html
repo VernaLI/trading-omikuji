@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交易抽籤機</title>
+<meta name="claude:search" content="一台交易主題的抽籤網頁：搖動六角籤筒抽出籤枝，展開一張和紙籤紙，上面是傳統觀音百籤的五言籤詩與吉凶，下方是針對交易紀律的解籤。畫面是京都東山黃昏的寺院景色，有朱紅三重塔、懸空木造舞台與紅葉。每天抽一支，可存成圖片，並保留抽籤紀錄。類似日本神社或寺院的御神籤。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+:root{--dusk:#1d1634;--verm:#d23f2a;--vermd:#9e2a1a;--gold:#f2b65a;--washi:#f7f0e2;--ink:#2b1e1a;--mute:#cdbcc9}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--dusk);color:#f4eadb;color-scheme:dark;font:16px/1.65 "Noto Serif TC","Songti TC","PMingLiU",serif;overflow-x:clip}
+.hero{position:relative;height:clamp(360px,60vh,580px);overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ttl{position:absolute;left:max(5vw,16px);top:clamp(14px,4vh,34px);right:16px}
+h1{font:400 clamp(38px,8vw,54px)/1.05 "Yuji Syuku","Noto Serif TC",serif;margin:0;color:#fff3e2;text-shadow:0 2px 14px #1d163499}
+.ttl p{margin:6px 0 0;font-size:14px;color:#f9dcc7;text-shadow:0 1px 8px #1d1634}
+.boxwrap{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);width:clamp(108px,20vw,146px)}
+#box{width:100%;display:block;overflow:visible}
+#boxg{transform-origin:80px 296px;transform-box:view-box}
+.shake #boxg{animation:shake .16s ease-in-out 8 alternate}
+@keyframes shake{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+#stick{transform:translateY(80px);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.out #stick{transform:translateY(-62px)}
+.leaf{animation:fall linear infinite}
+@keyframes fall{from{transform:translate(var(--x),-60px) rotate(0deg)}to{transform:translate(calc(var(--x) + 160px),660px) rotate(620deg)}}
+main{max-width:660px;margin:0 auto;padding:30px max(5vw,16px) 64px}
+.ctrl{text-align:center}
+button{font-family:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 38px;border-radius:999px;border:0;background:var(--verm);color:#fff;font-size:19px;font-weight:600;letter-spacing:.14em;cursor:pointer;box-shadow:0 6px 0 var(--vermd);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--vermd)}
+.btn:disabled{background:#4c3a5a;box-shadow:none;color:#d8c9d6;cursor:default;letter-spacing:.06em;font-size:16px}
+.ghost{background:transparent;border:1px solid #f2b65a99;color:#f8e3c5;box-shadow:none;min-height:46px;padding:0 20px;font-size:16px;letter-spacing:.04em}
+.ghost:active{transform:none;box-shadow:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#msg{margin:14px 0 0;color:var(--mute);font-size:15px;min-height:1.6em}
+#wrap{margin-top:26px}
+.slip{position:relative;background-color:var(--washi);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink);padding:12px;border-radius:3px;box-shadow:0 22px 50px #0009}
+.slip::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 33%,#3a20100f 33.3%,transparent 33.9%,transparent 66.4%,#3a20100f 66.7%,transparent 67.3%)}
+.in{border:4px double var(--verm);padding:0 0 12px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--verm);color:#fff;padding:7px 14px;font-size:14px;letter-spacing:.06em}
+.sh b{font:400 22px/1.2 "Yuji Syuku",serif;letter-spacing:.12em}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:16px 14px 14px;border-bottom:1px solid #d23f2a55}
+.rk{text-align:center}
+.rank{font:400 clamp(76px,21vw,124px)/1 "Yuji Syuku",serif;color:var(--verm)}
+.rank.l3{font-size:clamp(54px,14vw,86px)}
+.t2 .rank{color:#c25420}.t3 .rank{color:#86562f}.t4 .rank{color:#2f2850}
+.rk small{display:block;margin-top:8px;font-size:13px;color:#7b6458;letter-spacing:.08em}
+.verse{writing-mode:vertical-rl;display:flex;gap:2px;font-weight:900;font-size:clamp(19px,5vw,24px);line-height:1.75;letter-spacing:.2em;padding:6px 10px;border-inline:1px solid #2b1e1a33}
+.verse span{display:block}
+.jie{margin:14px 16px 4px;font-size:17px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin:10px 16px 0}
+.grid div{border-top:1px solid #2b1e1a26;padding-top:7px}
+.grid dt{color:var(--verm);font-weight:600;font-size:14px;letter-spacing:.12em}
+.grid dd{margin:1px 0 0}
+.yj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 16px 0}
+.yj div{display:flex;gap:10px;align-items:center}
+.yj i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:normal 21px "Yuji Syuku",serif;color:#fff;background:var(--verm)}
+.yj .ji i{background:var(--ink)}
+.foot{margin:14px 16px 0;padding-top:9px;border-top:1px solid #2b1e1a26;font-size:13px;color:#6d5a52;text-align:center}
+@media(max-width:440px){.grid,.yj{grid-template-columns:minmax(0,1fr)}}
+.open{animation:unfold 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes unfold{from{clip-path:inset(0 0 100% 0);transform:translateY(-30px) scale(.95);opacity:.3}55%{opacity:1}to{clip-path:inset(0 0 -40px 0);transform:none}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.tienote{text-align:center;color:var(--mute);font-size:14px;margin:10px 0 0}
+h2{font:400 26px/1.2 "Yuji Syuku","Noto Serif TC",serif;margin:46px 0 10px;color:#fff1dd}
+.hist{list-style:none;margin:0;padding:0;border-top:1px solid #ffffff1f}
+.hist button{width:100%;display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:8px 4px;background:none;border:0;border-bottom:1px solid #ffffff1f;color:#f4eadb;font-size:16px;text-align:start;cursor:pointer}
+.hist button:hover{background:#ffffff0d}
+.hist .r{font:400 20px "Yuji Syuku",serif;color:#ff9a7e}
+.hist .r.t4{color:#a9a3d6}
+.empty{color:var(--mute);font-size:15px}
+.note{margin-top:40px;font-size:13px;color:#a897ab;line-height:1.7}
+.ov{position:fixed;inset:0;z-index:9;background:#120d22ee;display:grid;place-items:center;padding:20px}
+.ov figure{margin:0;max-width:440px;text-align:center}
+.ov img{max-width:100%;max-height:72vh;border-radius:4px;box-shadow:0 10px 40px #000a}
+.ov figcaption{margin:12px 0;color:#f4eadb;font-size:15px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.leaf{display:none}.shake #boxg,.open{animation:none}#stick{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg class="scene" id="scene" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1433"/><stop offset=".38" stop-color="#4a2955"/><stop offset=".62" stop-color="#a9496a"/><stop offset=".78" stop-color="#e9825a"/><stop offset=".9" stop-color="#f7bf78"/></linearGradient>
+<radialGradient id="sun"><stop offset="0" stop-color="#fff0c8"/><stop offset=".35" stop-color="#ffcf8a" stop-opacity=".85"/><stop offset="1" stop-color="#ff9e6a" stop-opacity="0"/></radialGradient>
+<linearGradient id="city" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d4466"/><stop offset="1" stop-color="#42284d"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a06a40"/><stop offset="1" stop-color="#6d4428"/></linearGradient>
+</defs>
+<rect width="1200" height="620" fill="url(#sky)"/>
+<circle cx="520" cy="425" r="190" fill="url(#sun)"/>
+<circle cx="520" cy="425" r="46" fill="#fff1cf" opacity=".9"/>
+<path d="M0 430 Q120 372 260 404 T520 392 T800 378 T1040 398 T1200 386 V620 H0Z" fill="#8a4b6b" opacity=".75"/>
+<path d="M0 452 Q180 408 360 436 T720 424 T1200 440 V620 H0Z" fill="url(#city)"/>
+<g id="lights" fill="#ffd690"></g>
+<path d="M0 500 Q150 462 300 482 Q420 498 520 470 L640 520 L660 620 H0Z" fill="#2b1c35"/>
+<path d="M560 620 L610 500 Q760 520 900 508 Q1060 496 1200 520 V620Z" fill="#251831"/>
+<g id="pagoda"></g>
+<g id="stage"></g>
+<g id="maples"></g>
+<g id="rack"></g>
+<g id="leaves"></g>
+</svg>
+<div class="ttl"><h1>交易抽籤</h1><p>觀音百籤・京都清水寺為靈感</p></div>
+<div class="boxwrap" id="bw">
+<svg id="box" viewBox="0 0 160 300" role="img" aria-label="六角籤筒">
+<g id="boxg">
+<ellipse cx="80" cy="294" rx="70" ry="9" fill="#00000055"/>
+<polygon points="20,38 80,20 140,38 140,48 80,30 20,48" fill="#5b3420"/>
+<polygon points="20,38 50,26 110,26 140,38 110,50 50,50" fill="#c88a54"/>
+<ellipse cx="80" cy="38" rx="9" ry="4.5" fill="#1a0f0a"/>
+<g id="stick"><rect x="74.5" y="0" width="11" height="200" rx="2" fill="#efdcb8"/><rect x="74.5" y="0" width="4" height="200" fill="#fff4de"/><text id="stickTxt" font-family="Yuji Syuku,serif" font-size="10.5" fill="#3a1d12" text-anchor="middle"></text></g>
+<polygon points="20,38 50,50 50,290 20,276" fill="#d39a62"/>
+<polygon points="50,50 110,50 110,290 50,290" fill="#b2733f"/>
+<polygon points="110,50 140,38 140,276 110,290" fill="#8a532d"/>
+<polygon points="20,52 50,64 50,78 20,66" fill="#e2563a"/><polygon points="50,64 110,64 110,78 50,78" fill="#c9381f"/><polygon points="110,64 140,52 140,66 110,78" fill="#9e2a1a"/>
+<polygon points="20,248 50,260 50,274 20,262" fill="#e2563a"/><polygon points="50,260 110,260 110,274 50,274" fill="#c9381f"/><polygon points="110,260 140,248 140,262 110,274" fill="#9e2a1a"/>
+<rect x="62" y="96" width="36" height="138" fill="#f6eedd"/><rect x="62" y="96" width="36" height="138" fill="none" stroke="#c9381f" stroke-width="2"/>
+<g font-family="Yuji Syuku,serif" font-size="26" fill="#2b1e1a" text-anchor="middle"><text x="80" y="132">交</text><text x="80" y="172">易</text><text x="80" y="212">籤</text></g>
+</g>
+</svg>
+</div>
+</header>
+<main>
+<div class="ctrl">
+<button class="btn" id="go" type="button">搖籤</button>
+<p id="msg" aria-live="polite">靜下心，想著今天的交易，然後搖一搖籤筒。</p>
+</div>
+<section id="wrap" hidden>
+<article class="slip" id="slip"></article>
+<div class="acts">
+<button class="btn ghost" id="save" type="button">存成圖片</button>
+<button class="btn ghost" id="copy" type="button">複製籤文</button>
+<button class="btn ghost" id="tie" type="button" hidden>把凶籤結在籤架上</button>
+</div>
+<p class="tienote" id="tienote" hidden></p>
+</section>
+<h2>抽籤紀錄</h2>
+<ul class="hist" id="hist"></ul>
+<p class="note">籤詩取自傳統觀音百籤（元三大師御籤），各版本偶有字句出入；吉凶依清水寺版本。解籤為自行撰寫的交易紀律提醒，只談紀律，不是投資建議，也不預測價格。紀錄只存在這台裝置的瀏覽器裡。</p>
+</main>
+<div class="ov" id="ov" hidden>
+<figure><img id="imgOut" alt="籤紙圖片"><figcaption>手機長按圖片可儲存，電腦按右鍵另存。</figcaption><button class="btn ghost" id="close" type="button">關閉</button></figure>
+</div>
+<script>
+{
+const RAW=`1|大吉|七寶浮圖塔，高峰頂上安，眾人皆仰望，莫作等閑看|寶塔立在高峰，人人仰望，提醒你別把它當平常看。好部位已在眼前，越被看好越要認真執行。|高時框方向、區域、觸發三者對齊才出手。|目標放在對側流動性，到位就收。|好籤也不加倉，風險照固定比例。|被看好的時候，更要把細節做完。|一條條核對進場清單|覺得簡單就隨手下單
+2|小吉|月被浮雲翳，立事自昏迷，幸乞陰公祐，何慮不開眉|月亮被浮雲遮住，做事容易迷糊，但雲終會散。盤面被雜訊蓋住，方向一時看不清。|等 4H 結構轉清楚再進。|先看近端目標，不預設大行情。|方向不明時倉位減半。|看不清不是失敗，是叫你等。|先畫好高時框區間|在雜訊裡猜方向
+3|凶|愁惱損忠良，青宵一炷香，雖然防小過，閑慮覺時長|煩惱傷人，閒愁讓時間變得很長。今天容易因一筆小錯越想越多，讓情緒壞了判斷。|今天不開新倉。|手上已有獲利就收，不戀戰。|檢查每張單都有掛止損。|小虧就認，不要反覆糾結。|收盤後出門走走|為一筆小虧熬夜鑽牛角尖
+4|吉|累有興雲志，君恩祿未封，若逢侯手印，好事始總總|有志向但封賞未到，等拿到印信，好事才接連而來。你的想法沒錯，只是確認還沒出現。|等位移加 FVG 的觸發 K 棒，才算拿到印信。|好事接連時分批落袋。|沒確認前只觀察，不先上車。|有志不在急。|等確認訊號|預判行情先上車
+5|凶|家道未能昌，危危保禍殃，暗雲侵月桂，佳人一炷香|家運未興，處處要防禍，暗雲侵月。帳戶處境偏危，今天的重點是保護本金。|不開新倉，或只用最小單位。|已有利潤先移到保本。|降低槓桿，看一下強平價。|保住就是贏。|降低槓桿|高槓桿全倉
+6|末吉|宅墓鬼凶多，人事有爻訛，傷財防損失，祈福始中和|環境不順、人事多差錯，要防破財，修身後才平和。外面雜音多、消息容易出錯。|只信自己的規則，不跟群組喊單。|目標保守一點。|每筆風險再調小。|先求平穩，再求獲利。|核對消息來源|跟著喊單進場
+7|凶|登舟待便風，月色暗朦朧，欲輾香輪去，高山千萬重|上船等順風，月色朦朧，想走卻有千重山擋。你在等行情啟動，但上方阻力重重。|不在阻力密集的區間中間進場。|碰到前高前低先減倉。|虧一筆就停，不硬推。|等不到風，就別划船。|標出上方阻力位|在阻力下方追多
+8|大吉|勿頭中見尾，文華須得理，禾刀自偶然，當遇非常喜|別只看頭或只看尾，凡事要有條理，自然遇到喜事。從頭到尾看清整個波段，就有好機會。|日線到 15m 結構一致才進。|照整段結構的目標出場。|止損放在整段結構的關鍵點外。|有條理勝過靈感。|從高時框往下看|只看一根 K 線下判斷
+9|吉|有名須得遇，三望一朝遷，貴人來指處，華果應時鮮|期盼終有回應，有人指路，花果按時成熟。照著好的方法走，時機到了自然結果。|照你學過的進場條件，一條不少。|時候到了就收成。|照規則設止損。|跟著驗證過的方法走，不臨場亂改。|複習老師的思路|自創沒驗證的規則
+10|大吉|舊用多成破，新更始見財，改求雲外望，枯木遇春開|舊辦法多半失效，換新才見財，枯木逢春。舊觀點、舊方向該放下，新結構出現才有財。|等結構轉變後照新方向做。|新趨勢第一段先收一部分。|舊觀點的單出場，不要凹。|敢放下舊看法，才遇得到春天。|重新畫結構|死守舊的多空觀點
+11|大吉|有祿興家業，文華達帝都，雲中乘好箭，兼得貴人扶|有祿能興業，又得好箭與貴人相扶。準備充分又有順風，適合完整做好一筆。|順高時框方向，在折價或溢價區等觸發。|分批止盈，留一點跟趨勢。|倉位照平常，不因順而放大。|好運是準備加上機會。|完整執行一筆|因為順就亂加倉
+12|大吉|楊柳遇春時，殘花發舊枝，重重霜雪裡，黃金色更輝|楊柳逢春、殘花再開，經過霜雪更顯金光。熬過回撤之後，紀律才真正發光。|回撤後重新開始，先用小倉位。|照原計畫，不想一筆補回。|每筆風險保持不變。|經歷過虧損的紀律，才是真的紀律。|回顧自己熬過的回撤|想一筆把虧損賺回來
+13|大吉|手把太陽輝，東君發舊枝，稼苗方欲秀，猶更上雲梯|手握陽光，禾苗正要抽穗，還能再上一層。正在進步的階段，穩穩往上走。|只做最有把握的形態。|第一目標到了移保本，讓剩下的跑。|加碼只在保本之後。|苗剛要長，別急著拔。|移動止損讓利潤跑|苗剛發就全部收割
+14|末吉|玉石未分時，憂心轉更悲，前途通大道，花發應殘枝|玉石未分，越想越憂；但前路通大道，終會開花。真突破假突破還分不出來，之後路會清楚。|突破後等回測確認才進。|先拿近端小目標。|假突破就果斷出場。|分不清就等，不必焦慮。|等突破後回測|一破高點就追
+15|凶|年乖數亦孤，久病未能蘇，岸危舟未發，龍臥失明珠|時運不濟，久病未癒，岸危船不發。連續虧損還沒恢復，今天不適合出航。|今天停止交易。|有單照原計畫，不手動干預。|已到每日虧損上限就關機。|先恢復狀態，再談帳戶。|休息一天|報復性交易
+16|吉|破改重成望，前途喜亦寧，貴人相助處，祿馬照前程|破了重來又有希望，前途安寧。失敗後重新整理的計畫，可以重新出發了。|用修正後的規則，小倉位起步。|照新計畫的目標走。|先設好每日虧損上限再開始。|重來不丟臉，亂來才是。|寫下修正後的規則|沒修正就重複犯錯
+17|凶|怪異防憂惱，人宅見分離，惜花還值雨，杯酒惹閑非|怪事惹煩惱，愛花偏逢雨，喝酒惹是非。容易遇到怪異插針，也容易在放鬆時闖禍。|喝酒、疲累或心情差時不下單。|遇到異常插針，先保護已有利潤。|止損一定掛在交易所上。|不順的時候，別讓情緒接手。|清醒時才看盤|喝了酒下單
+18|吉|離暗出明時，麻衣變綠衣，舊憂終是退，遇祿應交輝|走出黑暗，舊憂退去。一段低潮正在過去，可以慢慢回到正常倉位。|照規則進場，倉位逐步回到正常。|先收第一段，把信心找回來。|恢復期仍守每日上限。|慢慢回來，不必一口氣衝。|逐步恢復倉位|一回神就重倉
+19|末小吉|家道生荊棘，兒孫防虎威，香前祈福厚，方得免分離|家中生荊棘，要防猛虎之威，虔誠修持才免禍。盤面布滿陷阱，要特別防猛烈的反向行情。|只做高時框關鍵位置。|第一目標就全平。|止損放結構外，絕不移除。|敬畏市場才能免禍。|縮小倉位|輕看反向風險
+20|吉|月出漸分明，家財每每興，何言先有滯，更變立功名|月亮漸漸清楚，雖先有阻滯，改變後能立功。方向會越來越清楚，只是先卡一下。|等盤整後的突破回測再進。|突破後分批收。|盤整期間少動手。|先滯後通，給它時間。|等盤整結束|在盤整中來回打
+21|吉|洗出經年否，光華得再清，所求終吉利，重日照前程|洗去多年的不順，光華重現。把壞習慣清掉，交易重新乾淨起來。|只用寫下來的規則。|照計畫出場。|改掉不掛止損的習慣。|放下舊包袱，重新出發。|整理交易日誌|留著沒止損的單
+22|吉|漸漸濃雲散，看看月再明，逢春華菓秀，雨過竹重青|濃雲漸散、月再明，雨過竹更青。雜訊慢慢散去，好的形態會重新出現。|等波動平靜、結構清楚再進。|一般目標即可。|雨還沒停之前倉位小一點。|雨會停，不必冒雨出門。|等雲散再出手|劇烈波動中追單
+23|吉|紅雲隨步起，一箭中青霄，鹿行千里遠，爭知去路遙|一箭中的，但鹿跑得很遠，路還長。進場可以很漂亮，行情也可能走很遠，別太早下車。|精準進場，一次就好。|留一部分倉位跟長段。|進場後移保本，讓它跑。|一箭中了，接下來是耐心。|讓部分利潤繼續跑|賺一點就全平
+24|凶|三女莫相逢，盟言說未通，門裡心肝掛，縞素子重重|意見不合、約定說不通，心中掛念。各時框說法打架，多空訊號互相矛盾。|時框互相矛盾就不做。|已有的單盡早處理。|不用同時做多做空來對沖亂局。|說不通的事，就先不說。|空手觀望|多空兩邊都押
+25|吉|枯木逢春生，前途必利亨，亦得佳人箭，乘車祿自行|枯木逢春，前途順利。沉寂之後的轉機，冷清的盤也會開始動。|盤整後第一次結構轉變，回測時進場。|分批收成。|止損放在新低或新高外。|順勢而行就好。|留意沉寂後的啟動|追已經走完的行情
+26|吉|將軍有異聲，進兵萬里程，爭知臨敵處，道勝卻虛名|將軍出兵千里，臨敵時靠的是道理，不是名聲。交易要講依據，不為面子或證明自己。|有依據才出兵。|照目標，不為「要賺多少才有面子」。|錯了就撤兵。|交易不是用來證明自己。|看依據不看面子|為了證明自己對而凹單
+27|吉|望祿應重山，花紅喜悅顏，舉頭看皎月，漸出黑雲間|財祿在重山之後，月亮正從黑雲裡露出來。目標在遠方，方向漸漸清楚。|等方向確定後再進。|遠目標分段走。|中途回撤照止損處理。|抬頭看大方向。|看日線方向|被一分鐘圖帶著走
+28|凶|意速無船渡，波深必誤身，切須回舊路，方可免災迍|心急卻沒有船，水深會誤身，回頭走舊路才免災。想急著賺，但沒有合適的機會。|沒有形態就不進。|已有部位照原目標，不追加。|回到最基本的規則。|心急時最容易翻船。|回到基本規則|急著找單做
+29|吉|憂轗漸消融，求名得再通，寶財臨祿位，當遇主人公|憂慮漸消，路再度通了。卡住的地方開始鬆動，可以恢復正常節奏。|照規則正常出手。|到目標就收。|風險照常。|放下前幾天的擔心。|正常執行計畫|被過去的虧損綁住
+30|半吉|仙鶴立高枝，防他暗箭虧，井畔剛刀利，戶內更防危|仙鶴站在高枝，要防暗箭。部位在高處看似安全，小心突然插針掃止損。|不在止損密集處進場。|高處先減倉。|止損別放整數位或明顯高低點旁。|站得高，更要看四周。|獲利時移保本|止損放在大家都放的地方
+31|末吉|鯤鯨未變時，且守碧潭溪，風雲興巨浪，一息過天涯|鯤鯨未變之前先守在潭中，風雲一起，一口氣過天涯。現在是蓄勢期，守住，等大行情。|現在少動，等波動放大的訊號。|大行情來時讓利潤跑。|蓄勢期倉位小。|守得住才游得遠。|耐心等待|盤整中頻繁交易
+32|吉|似玉藏深石，休將故眼看，一朝良匠別，方見寶光寒|美玉藏在石頭裡，別用舊眼光看，遇到良匠才見寶光。好機會藏在你沒注意的地方。|試著用另一個時框確認同一區域。|照結構出場。|新角度先用小倉。|別用舊眼光看新行情。|換個時框看看|先入為主
+33|半吉|枯木逢春艷，芳菲再發林，雲間方見月，前遇貴人欽|枯木逢春，雲縫中才見到月。轉機有了，但只露出一角，別看得太滿。|只用一半倉位。|第一目標先收大部分。|確認不夠就不加碼。|好消息先打八折。|半倉試單|以為春天已經全到
+34|吉|臘木春將至，芳菲喜再新，鯤鯨興巨浪，舉鉤祿為真|寒冬將盡，舉起魚鉤就有收穫。等待的行情快到了，先備好魚鉤。|在計畫價位預掛限價單。|目標一起預先掛好。|限價單同時帶止損。|準備好了，魚自然上鉤。|預掛限價單|行情來了才追
+35|吉|射鹿須乘箭，胡僧引路歸，遇道同仙籍，光華映晚暉|射鹿要借好箭，有人引路，晚霞也有光彩。照工具與清單走，晚一點也會有收穫。|用你的檢查清單引路。|晚來的行情也接受。|照清單給的止損位。|不怕晚，只怕亂。|照檢查清單操作|不看清單憑感覺
+36|末吉|先損後有益，如月之剝蝕，玉兔待重生，光華當滿室|先損後益，像月蝕之後重圓。一開始可能小虧，守住規則，後面會補回來。|照規則進，小虧也接受。|照計畫，不因前面虧而改。|每筆虧損控制在 1R 內。|先損是過程，不是結局。|接受小虧|虧一筆就改系統
+37|半吉|陰靉未能通，求名亦未逢，幸然須有變，一箭中雙鴻|陰雲未散、事未通，但會有變化，一箭雙鴻。現在不順，等變化出現，一筆就夠。|只等清楚的大形態，不做小雜單。|好單出現時目標可放遠。|等待期間不開單。|一箭就夠了。|只等最好的一筆|用很多小單磨損帳戶
+38|半吉|月照天書靜，雲生霧彩霞，久想離庭客，無事惹咨嗟|月光靜靜照著，雲霧卻起，沒事也嘆氣。盤面安靜，人卻手癢想下單。|沒訊號就不動。|照計畫出場。|無聊時把手機放遠。|無事就是好事。|安靜等待|因為無聊而交易
+39|凶|望用方心腹，家鄉被火災，憂危三五度，由損斷頭財|家鄉起火，三番五次的危險，損及錢財。今天容易遇到大幅虧損，先守住。|不開新倉。|有獲利立即保護。|減倉、降槓桿，絕不扛單。|防火勝過救火。|減倉|扛單不止損
+40|末小吉|中正方成道，姦邪恐惹愆，壺中盛妙藥，非久去煩煎|守中正才能成道，走歪路惹禍；良藥在手，煩惱不久就過。守正規方法，別碰投機捷徑。|只做規則內的形態。|不貪最後一段。|不碰高倍數的小幣。|你手上的規則就是妙藥。|守正規方法|走投機捷徑
+41|末吉|有物不周旋，須防損半邊，家鄉煙火裡，祈福始安然|事情不周全，要防損失一半。計畫不完整時，就要防一半的虧損。|進場前補完止損、目標、倉位。|先收一半。|只用一半倉位。|想周全了才安心。|下單前補完計畫|沒想好出場就進場
+42|吉|桂華春將到，雲天好進程，貴人相遇處，暗月再分明|春天將到，前程好走，暗月重新明亮。順勢的機會正在靠近，看不清的會變清楚。|等方向明朗後順勢進。|正常目標。|風險照常。|好事近了，不必搶。|順勢操作|在確認前搶進
+43|吉|月桂將相滿，追鹿映山溪，貴人乘遠箭，好事始相宜|月將圓滿，追鹿到山溪，好事漸漸到位。條件一項項齊了，等最後一項再動。|清單最後一項打勾才進。|照目標出場。|風險照常。|將滿未滿，再等一下。|等條件全部到齊|差一項就硬進
+44|吉|盤中黑白子，一著要先機，天龍降甘澤，洗出舊根基|下棋要搶先機。交易像下棋，事先想好每一步，才有先手。|提前在關鍵位置掛單，不追。|出場價事先設好。|止損事先設好。|先想好三步，再下第一步。|盤前做好計畫|盤中臨時起意
+45|吉|有意興高顯，祿馬引前程，得遇雲中箭，芝蘭滿路生|有志向又有前程，遇到好機會，一路芝蘭。有方向也有方法，按部就班會有收穫。|照方向與方法執行。|分批收成。|風險照常。|一路穩穩走。|按部就班|半途改方向
+46|凶|雷發震天昏，佳人獨掩門，交加文書上，無事也遭迍|雷聲震天，關門在家，沒事也遇困。大波動、大消息當前，最好關門不出。|重大數據前後不進場。|數據前先減倉。|掛好止損或空手。|關門也是一種保護。|查經濟日曆|數據公布時賭方向
+47|吉|更望身前立，何期在晚成，若過重山去，財祿自相迎|大器晚成，翻過重山，財祿自來。收穫會晚一點，要熬過中途的阻力。|照規則進場。|給目標多一點時間。|止損合理就不因慢而改。|晚成也是成。|給單子時間|嫌慢就砍掉好單
+48|小吉|見祿隔前溪，勞心休更迷，一朝逢好渡，鸞鳳入雲飛|財祿就在溪對面，別費心迷惘，遇到好渡口自然能飛。機會在眼前，還差一個回測點。|等回到 FVG 或 OB 再進。|照目標出場。|不在半空追價。|別勞心，等渡口。|等回測|隔著溪硬跳
+49|吉|正好中秋月，蟾蜍皎潔間，暗雲知何處，故故兩相攀|中秋月正圓，但暗雲就在附近。部位正漂亮的時候，留意隨時飄來的反轉。|照常進場。|獲利漂亮時分批收。|移保本防反轉。|月圓之後就是月缺。|獲利時移保本|滿倉抱到反轉
+50|吉|有達宜更變，重山利政逢，前途相偶合，財祿保亨通|通達時要懂得變通。行情變了就跟著調整，順應才亨通。|依新結構調整方向。|依結構變化調整目標。|結構轉了就出場。|變通不是亂改。|依結構調整|固執原先看法
+51|吉|修進甚功辛，勞生未得時，騰身遊碧漢，方得遇高枝|修行很辛苦，時候未到，但終能高飛。練功階段辛苦，還沒到收成，繼續累積。|用小倉位練執行。|記錄每筆結果。|學習期風險要小。|苦功不會白費。|寫日誌覆盤|嫌慢就放大倉位
+52|凶|有愆須惹訟，兼有事交加，門裡防人厄，災臨莫嘆嗟|有過錯惹來糾紛，雜事交加。今天容易一錯再錯。|不開新倉。|處理好手上部位。|檢查所有止損。|災來不嘆氣，先處理。|整理現有部位|一錯再錯
+53|吉|久困漸能安，雲書降印權，殘華終結實，時亨祿自遷|久困漸安，殘花終於結果。堅持的方法開始有成果。|照規則進場。|讓果實熟了再收。|風險照常。|守住方法，果實自來。|持續同一套方法|剛有起色就換方法
+54|凶|身同意不同，月蝕暗長空，綸雖常在手，魚水未相逢|人在心不在，月蝕天暗；釣線在手，魚卻不來。工具都在，機會不來。|沒有魚就不放餌，今天不做。|已有部位照原目標。|不硬找單。|心不在時，別坐在盤前。|離開螢幕|硬找機會
+55|吉|雲散月重明，天書得誌誠，雖然多阻滯，花發再重榮|雲散月明，雖有阻滯，花終重開。經過卡關之後，形態重新清楚。|確認結構清楚再進。|正常目標。|卡關期間倉位小。|誠心守紀律。|等確認|卡關時急躁
+56|末小吉|生涯喜又憂，未老先白頭，勞心千百度，方遇貴人留|喜憂參半，勞心千百次才遇到貴人。盯盤太累、情緒起伏大，要少看盤。|只在固定時段看盤。|掛好單就離開。|用價格提醒代替盯盤。|別讓交易熬白頭髮。|設好價格提醒|整天盯盤
+57|吉|欲渡長江闊，波深未自儔，前津逢浪靜，重整釣鰲鉤|長江寬、浪又深，到了前方渡口浪靜，再重整魚鉤。現在波動太大，等平靜後重新布局。|波動回落後再進。|正常目標。|大波動時降槓桿。|浪靜時再出手。|重整計畫|大浪中出航
+58|凶|有徑江海隔，車行峻嶺危，亦防多進退，猶恐小人虧|路被江海隔開，山路又險，要防進退反覆。來回掃止損的盤，頻繁進出只會虧。|不在震盪中來回做。|有利潤就走。|一天最多一筆。|進退反覆最傷。|減少交易次數|反覆進出
+59|凶|去住心無定，行藏亦未寧，一輪清皎潔，卻被黑雲乘|去留不定，明月被黑雲蓋住。猶豫不決時，好機會也會被搞砸。|沒有十足把握不進。|照預設目標，不臨時改。|不頻繁改止損。|心不定就不動。|定好計畫再看盤|頻繁改單
+60|小吉|高危安可涉，平坦是延年，守道當逢泰，風雲不偶然|高危之處不可去，平坦才長久。不做高風險的單，平穩才走得遠。|只做順勢、結構清楚的單。|不貪最後一段。|降低槓桿。|長久比刺激重要。|低槓桿|高風險抄頂抄底
+61|半吉|舊愆何日解，戶內保嬋娟，要逢十一口，遇鼠過牛邊|舊過何時解開？先守好家，等時機。舊的錯誤還沒處理完，先守住本金。|先檢討舊錯，再談新單。|不急。|守住本金。|時候到了自然解開。|檢討舊錯|帶著舊錯開新單
+62|大吉|災轗時時退，名顯四方揚，改故重乘祿，昇高福自昌|災難退去，改掉舊的之後福氣自來。改掉舊習慣，表現會往上走。|照修正後的規則。|順勢讓利潤跑。|風險照常。|改變帶來好運。|堅持新習慣|回到舊習慣
+63|凶|何故生荊棘，佳人意漸疏，久困重輪下，黃金未出渠|荊棘叢生，久困不出，黃金還在水溝裡。行情一直壓著，利潤出不來，硬拚沒用。|不開新倉。|已有部位照原計畫。|減少持倉。|黃金還埋著，別急著挖。|等待|硬拚
+64|凶|安居且慮危，情深主別離，風飄波浪急，鴛鴦各自飛|居安要思危，風急浪大。看似安全的時候正是危險，部位可能突然反轉。|不開新倉。|已有獲利立刻保護。|止損上移，別讓贏單變輸單。|居安思危。|移保本|太過安心
+65|末吉|苦病兼防辱，乘危亦未蘇，若見一陽後，方可作良圖|病苦未癒，見到一陽之後才能謀劃。下跌還沒結束，等第一個轉強訊號再計畫。|等結構轉變後的第一次回測。|目標保守。|不接飛刀。|等一陽來復。|等轉強確認|接飛刀
+66|凶|水滯少波濤，飛鴻落羽毛，重憂心緒亂，閑事惹風騷|水停不流，心緒亂，閒事惹麻煩。死水一般的盤，心亂時亂做只會惹事。|死水盤不做。|已有部位照原計畫。|無聊時不加槓桿。|心亂就關盤。|關掉圖表|沒事找事
+67|凶|枯木未生枝，獨步上雲岐，豈知身未穩，獨自惹閑非|枯木還沒發芽就想登高，站不穩惹是非。還沒準備好就想做大，容易出事。|不加大倉位。|小目標就收。|用最小單位。|先站穩，再登高。|小倉位|一步登天的念頭
+68|吉|異夢生英傑，前來事可疑，芳菲春日暖，依舊發殘枝|有奇想，但事情可疑；春暖之後花照開。新想法要先驗證，不要盲信。|新想法先模擬或回測。|照舊方法出場。|新方法用極小倉。|懷疑是一種保護。|先回測|沒驗證就上真錢
+69|凶|明月暗雲浮，花紅一半枯，惹事傷心處，行舟莫遠圖|明月被雲遮，紅花枯了一半，別遠行。利潤已回吐一半，別再想大目標。|不開新倉。|剩下的利潤先收。|不讓贏單變輸單。|不要遠圖。|收手|期待回到最高點
+70|凶|雷發庭前草，炎火向天飛，一心來趕祿，爭奈掩朱扉|雷火交加，一心追財，門卻關上。一心追行情，撞上大波動，追不到反被傷。|不追。|已有部位照原計畫。|降低槓桿。|追的那一刻就輸了。|等回調|追大陽線
+71|凶|道業未成時，何期兩不宜，事煩心緒亂，翻作徘徊思|功業未成，兩頭不宜，心煩徘徊。系統還不成熟，兩邊都做不對，今天先停。|不開新倉。|已有部位照原計畫。|停手。|徘徊時就別動。|回頭整理系統|來回試
+72|吉|戶內防重厄，花菓見分枝，嚴霜纔過後，方可始相宜|先防家中的厄運，嚴霜過後才相宜。先度過眼前的風險事件，之後才是好時機。|等風險事件過後再進。|正常目標。|事件前先減倉。|霜後再出門。|事件後再進場|事件前重倉
+73|吉|久暗漸分明，登江綠水澄，芝書從遠降，終得異人成|久暗漸明，江水清澈。混亂期過去，方向清楚了，可以出手。|順清楚的方向進場。|正常分批。|風險照常。|清楚了就做。|順勢進場|清楚了還猶豫
+74|凶|蛇虎正交羅，牛生二尾多，交歲方成慶，上下不能和|蛇虎交纏，上下不和，等換了年歲才有喜。多空絞殺，等週期轉換再說。|不開新倉。|已有部位照原計畫。|空手。|等時間換季。|空手觀望|在絞肉盤裡衝
+75|凶|孤舟欲過岸，浪急渡人空，女人立流水，望月意情濃|孤舟想過岸，浪急渡不過，只能望月。想翻本但浪太急，只能看著。|不開新倉。|已有部位照原計畫。|不翻本。|今天看著就好。|接受今天沒機會|想一次翻本
+76|吉|富貴天之祐，何須苦用心，前程應顯跡，久用得高臨|富貴有天佑，何必苦心，用久了自然登高。不必過度鑽研，長期照做就會往上。|照規則簡單執行。|照目標出場。|風險照常。|簡單才能持久。|簡化規則|過度分析
+77|凶|累滯未能蘇，求名莫遠圖，登舟波浪急，咫尺隔天衢|一再阻滯，別作遠圖，近在咫尺卻隔著天。差一點到目標又回來，別貪遠目標。|不開新倉。|近目標就收。|照止損處理。|咫尺也是遠。|近目標收|硬拉大目標
+78|大吉|但存公道正，何愁理去忠，松柏蒼蒼翠，前山祿馬重|只要守正道，松柏長青，前山有祿。守紀律像松柏，長期必有收穫。|照正規規則進場。|讓利潤跑。|風險照常。|正就是穩。|守紀律|為一時利益破例
+79|吉|殘月未還光，樽前非語傷，戶中人有厄，祈福保青陽|殘月未圓，酒席前別亂說話。狀態還沒完全恢復，別在群組裡亂喊單或吹噓。|謹慎進場。|目標保守。|風險照常。|少說多做。|安靜做事|公開喊單吹噓
+80|大吉|深山多養道，忠正帝王宣，鳳遂鸞飛去，昇高過九天|深山修道，鳳隨鸞飛，直上九天。長期耐心修煉，今天可以展翅。|最清楚的形態出現就果斷執行。|讓趨勢跑。|照固定風險。|修煉之後才飛。|果斷執行|好形態到了還猶豫
+81|小吉|道合須成合，先憂事更多，所求財寶盛，更變得中和|先憂後和，調整後得中和。一開始事多又擔心，調整之後會平衡。|先處理好情緒再進場。|中規中矩。|風險照常。|中和最好。|保持平衡|走極端
+82|凶|火發應連天，新愁惹舊愆，欲求千里外，要渡更無船|大火連天，新愁勾起舊過，想遠求卻無船。新虧損勾起舊虧損，越想翻本越沒路。|不開新倉。|已有部位照原計畫。|停止交易。|別讓新愁連著舊愁。|休息|翻本
+83|凶|舉步出雲端，高枝未可攀，昂頭看皎月，猶在黑雲間|想登雲端，高枝攀不上，月還在黑雲裡。想抓頂抓底，但時機未到。|不抄頂底。|已有部位照原計畫。|不逆勢。|高枝還不是你的。|順勢|抄頂抄底
+84|凶|否極方無泰，花開值晚秋，人情不調備，財寶鬼來偷|壞到極點卻還沒轉好，晚秋開花，財寶被偷。以為到底了其實還沒，利潤容易被偷走。|不急著抄底。|有利潤就收。|防插針掃損。|別以為已經是底。|保護利潤|以為到底而抄
+85|大吉|望用何愁晚，求名漸得寧，雲梯終有望，歸路入蓬瀛|不愁晚，終有登雲之望。遲來的機會也是好機會，耐心會有回報。|照計畫進場。|長目標。|風險照常。|不愁晚。|耐心|嫌晚而放棄
+86|大吉|花發應陽臺，車行進寶財，執文朝帝殿，走馬聽聲雷|花開陽臺，車載寶財，走馬聽雷。行情順、機會好，照規則大方收成。|順勢進場。|分批收成，留一點尾巴。|照固定比例。|順時不驕。|順勢收成|驕傲加倉
+87|吉|鑿石方逢玉，淘沙始見金，青霄終有路，只恐不堅心|鑿石得玉、淘沙見金，只怕心不堅。好單要過濾很多雜訊才得到，就怕你不堅持。|嚴格過濾，寧缺勿濫。|照計畫出場。|風險照常。|堅心最重要。|嚴格過濾|半途放棄規則
+88|凶|作事不和同，臨危更主凶，佳人生苦根，閑慮兩三重|做事不和，臨危更凶。計畫和行為不一致，危險時更糟。|不開新倉。|已有部位照原計畫。|照止損出場。|言行一致。|停手|臨危改計畫
+89|大吉|一片無瑕玉，從今好琢磨，得遇高人識，方逢喜氣多|一塊無瑕的玉，從今好好琢磨。你的方法是塊好玉，繼續打磨會更好。|照方法進場。|照方法出場。|照方法風控。|琢磨不停。|覆盤打磨|亂換方法
+90|大吉|一信向天飛，秦川舟自歸，前途成好事，應得貴人推|好消息飛來，船自己回來。等待的訊號會到，部位會順利到岸。|等訊號出現。|到岸就收。|風險照常。|信任過程。|讓單子到目標|中途手動干預
+91|吉|改變前途去，月桂又逢圓，雲中乘祿至，凡事可宜先|改變之後月又圓，凡事宜先。調整之後行情再度配合，提前布局有利。|提前掛單。|目標預設好。|止損預設好。|先準備的人先得。|提前布局|事後追單
+92|吉|自幼常為旅，逢春駿馬驕，前程宜進步，得箭降青霄|長年在旅途，逢春駿馬奔騰。長期努力後，可以順勢前進。|順勢進場。|正常目標。|風險照常。|駿馬也要韁繩。|往前進|驕傲失控
+93|吉|有魚臨旱池，踊躍入波濤，隔中須有望，先且慮塵勞|魚困旱池，躍入波濤，但先要顧慮辛勞。從困境躍出之前，先算清成本。|扣掉手續費和滑價仍值得才做。|目標扣除成本後仍合理。|風險照常。|先算成本，再談獲利。|算淨利|忽略手續費
+94|半吉|事忌樽前語，人防小輩交，幸乞陰公祐，方免事敵爻|忌酒席前多話，要防小人。少聽群組、喊單和小道消息。|只看自己的圖。|照計畫出場。|風險照常。|防小人，也防自己的貪。|關掉喊單群|聽消息下單
+95|吉|志氣勤修業，祿位未造逢，若聞金雞語，乘船得便風|勤修本業，聽到金雞報曉，就乘順風出發。勤練等待，時機一到就出發。|等主要時段開盤後的訊號。|順風就讓它跑。|風險照常。|勤練才抓得住風。|等主要時段開盤|在清淡時段亂做
+96|大吉|雞逐鳳同飛，高林整羽儀，棹舟須濟岸，寶貨滿船歸|跟著鳳凰飛，整好羽翼，划到岸才滿船而歸。跟隨高時框，整理好再出發，到岸才算數。|跟高時框方向。|到目標才算數。|風險照常。|划到岸，別中途跳船。|跟隨高時框|中途跳船
+97|凶|霧罩重樓屋，佳人水上行，白雲歸去路，不見月波澄|大霧罩住樓閣，看不見清澈月影。完全看不清的一天，不出手。|不開新倉。|已有部位照原計畫。|空手。|霧中不行舟。|空手|盲目下單
+98|凶|欲理新絲亂，閑愁足是非，只困羅網裡，相見幾人悲|想理新絲反而更亂，困在羅網裡。越想整理越亂，容易被行情套住。|不開新倉。|照止損走，解套優先。|不攤平。|不要越理越亂。|斷捨離|攤平套牢單
+99|大吉|紅日當門照，暗月再重圓，遇珍須得寶，頗有稱心田|紅日照門，暗月重圓，遇珍得寶。很順心的一天，好機會出現時抓住。|照規則進場。|照計畫出場。|風險照常。|稱心也不放縱。|抓住好機會|順心後亂做
+100|凶|祿走白雲間，攜琴過遠山，不遇神仙面，空惹意闌珊|財祿飄進白雲，帶琴過遠山，遇不到神仙，空留惆悵。想找的聖杯不存在，到處找只會空虛。|不開新倉。|已有部位照原計畫。|停手。|沒有聖杯，只有紀律。|回到自己的規則|到處找神單`;
+const SL=RAW.trim().split('\n').map(l=>{const f=l.split('|');return{n:+f[0],r:f[1],v:f[2].split('，'),j:f[3],e:f[4],o:f[5],k:f[6],m:f[7],y:f[8],x:f[9]}});
+const cn=['','一','二','三','四','五','六','七','八','九'];
+const no=n=>n===100?'百':n<10?cn[n]:(n<20?'':cn[Math.floor(n/10)])+'十'+cn[n%10];
+const tone=r=>({大吉:'t1',吉:'t1',半吉:'t2',小吉:'t2',末吉:'t3',末小吉:'t3',凶:'t4'})[r];
+const $=i=>document.getElementById(i);
+const pad=x=>String(x).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmt=d=>{const p=d.split('-');return p[0]+' 年 '+(+p[1])+' 月 '+(+p[2])+' 日'};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY='trade-omikuji-v1';
+let S={draw:null,hist:[],tied:0};
+let shown=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* scene */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+$('lights').innerHTML=Array.from({length:120},()=>{const x=rnd()*1200,y=448+rnd()*46;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.8+rnd()*1.6).toFixed(1)}" opacity="${(0.4+rnd()*0.6).toFixed(2)}"/>`}).join('');
+{
+ let s='',cx=380,y=486;
+ s+=`<rect x="${cx-62}" y="${y}" width="124" height="12" fill="#5a4448"/><rect x="${cx-54}" y="${y-8}" width="108" height="9" fill="#74595a"/>`;y-=8;
+ for(const [bw,h,W] of [[56,46,90],[48,40,78],[40,34,66]]){
+  const ry=y-h;
+  s+=`<rect x="${cx-bw/2}" y="${ry}" width="${bw}" height="${h}" fill="#b8321c"/><rect x="${cx-bw/2}" y="${ry}" width="${bw*0.45}" height="${h}" fill="#de5236"/>`;
+  s+=`<rect x="${cx-bw/2+6}" y="${ry+8}" width="${bw-12}" height="${h-12}" fill="none" stroke="#f0b35a" stroke-width="1.4" opacity=".7"/><rect x="${cx-6}" y="${ry+12}" width="12" height="${h-16}" fill="#3a1812"/>`;
+  s+=`<path d="M${cx-W} ${ry-8} Q${cx-W*0.55} ${ry+4} ${cx} ${ry+2} Q${cx+W*0.55} ${ry+4} ${cx+W} ${ry-8} L${cx+W*0.62} ${ry-14} L${cx-W*0.62} ${ry-14}Z" fill="#2c1f22"/>`;
+  s+=`<path d="M${cx-W} ${ry-8} Q${cx-W*0.55} ${ry+4} ${cx} ${ry+2}" fill="none" stroke="#c9381f" stroke-width="2.5"/>`;
+  s+=`<path d="M${cx-W*0.62} ${ry-14} L${cx+W*0.62} ${ry-14} L${cx+W*0.42} ${ry-24} L${cx-W*0.42} ${ry-24}Z" fill="#3d2c2e"/>`;
+  y=ry-24;
+ }
+ s+=`<line x1="${cx}" y1="${y}" x2="${cx}" y2="${y-78}" stroke="#d9a441" stroke-width="3.5"/>`;
+ for(let i=0;i<6;i++)s+=`<ellipse cx="${cx}" cy="${y-14-i*9}" rx="${7-i*0.5}" ry="2" fill="#d9a441"/>`;
+ s+=`<circle cx="${cx}" cy="${y-82}" r="4.5" fill="#f0c25a"/>`;
+ $('pagoda').innerHTML=s;
+}
+{
+ let s='';
+ for(let x=616;x<=1036;x+=30)s+=`<rect x="${x-3}" y="434" width="7" height="190" fill="url(#wood)"/>`;
+ for(const y of [468,504,540,576])s+=`<rect x="604" y="${y}" width="446" height="6" fill="#7a4c2d"/><rect x="604" y="${y}" width="446" height="2" fill="#b27a4b"/>`;
+ s+=`<rect x="596" y="420" width="462" height="15" fill="#8b5a36"/><rect x="596" y="420" width="462" height="4" fill="#d19a63"/>`;
+ s+=`<rect x="596" y="404" width="462" height="4" fill="#6b4126"/>`;
+ for(let x=600;x<=1056;x+=19)s+=`<rect x="${x}" y="404" width="3" height="17" fill="#6b4126"/>`;
+ s+=`<rect x="664" y="342" width="306" height="80" fill="#5b2c1d"/>`;
+ for(let x=664;x<=970;x+=34)s+=`<rect x="${x}" y="342" width="7" height="80" fill="#c9381f"/>`;
+ for(let x=671;x<960;x+=34)s+=`<rect x="${x+3}" y="356" width="21" height="50" fill="#f6c983" opacity=".85"/>`;
+ s+=`<path d="M612 350 Q817 322 1022 350 L972 286 Q817 268 662 286 Z" fill="#33262a"/>`;
+ s+=`<path d="M612 350 Q817 322 1022 350" fill="none" stroke="#5b4548" stroke-width="3"/>`;
+ s+=`<path d="M662 286 Q817 268 972 286 L900 262 Q817 252 734 262Z" fill="#2a1f22"/>`;
+ s+=`<path d="M760 262 L817 236 L874 262Z" fill="#3d2d30"/><path d="M780 262 L817 246 L854 262" fill="none" stroke="#d9a441" stroke-width="2"/>`;
+ for(const x of [700,780,860,940])s+=`<g><line x1="${x}" y1="350" x2="${x}" y2="362" stroke="#2a1f22" stroke-width="1.5"/><ellipse cx="${x}" cy="372" rx="8" ry="11" fill="#ffb15e"/><ellipse cx="${x}" cy="372" rx="4" ry="8" fill="#ffe3a8"/></g>`;
+ $('stage').innerHTML=s;
+}
+{
+ const C=['#6b1f1c','#8e2318','#b52a1a','#d23f2a','#e8602c','#f2913a','#f6b74a'];
+ const blobs=[];
+ const add=(x0,x1,y0,y1,n,r0,r1)=>{for(let i=0;i<n;i++)blobs.push([x0+rnd()*(x1-x0),y0+rnd()*(y1-y0),r0+rnd()*(r1-r0)])};
+ add(0,560,470,600,46,20,46);add(1040,1200,450,600,22,22,48);add(0,1200,585,640,60,22,44);add(1080,1240,-30,110,26,24,54);add(-40,120,-30,60,10,20,40);
+ blobs.sort((a,b)=>a[1]-b[1]);
+ let s=`<path d="M1200 40 Q1120 70 1060 60 Q1010 54 980 80" fill="none" stroke="#2a1716" stroke-width="7" stroke-linecap="round"/>`;
+ s+=blobs.map(([x,y,r])=>{const c=C[Math.floor(rnd()*C.length)];return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(0)}" fill="${c}"/><circle cx="${(x-r*0.3).toFixed(0)}" cy="${(y-r*0.3).toFixed(0)}" r="${(r*0.45).toFixed(0)}" fill="#ffd08a" opacity=".16"/>`}).join('');
+ $('maples').innerHTML=s;
+ const leaf='M0 -9 L2.5 -3 L9 -4 L4.5 1 L7 7 L0 3.5 L-7 7 L-4.5 1 L-9 -4 L-2.5 -3Z';
+ $('leaves').innerHTML=Array.from({length:12},(_,i)=>`<g class="leaf" style="--x:${(rnd()*1100).toFixed(0)}px;animation-duration:${(9+rnd()*9).toFixed(1)}s;animation-delay:-${(rnd()*15).toFixed(1)}s"><path d="${leaf}" fill="${C[3+i%4]}"/></g>`).join('');
+}
+const drawRack=()=>{
+ let s=`<rect x="742" y="520" width="6" height="96" fill="#3a2618"/><rect x="930" y="520" width="6" height="96" fill="#3a2618"/><line x1="745" y1="534" x2="933" y2="534" stroke="#c9a77a" stroke-width="2"/><line x1="745" y1="562" x2="933" y2="562" stroke="#c9a77a" stroke-width="2"/>`;
+ let r=11;const sr=()=>(r=(r*16807)%2147483647)/2147483647;
+ const n=Math.min(7+S.tied,30);
+ for(let i=0;i<n;i++){const row=i%2,x=754+((i*37)%170),y=row?562:534,a=(sr()*24-12).toFixed(0);s+=`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-3.5" y="-2" width="7" height="22" fill="${i>=7?'#fff7e8':'#efe4cf'}"/><rect x="-5" y="-3" width="10" height="4" fill="#fff"/></g>`}
+ $('rack').innerHTML=s;
+};
+
+/* slip */
+const html=(s,d)=>`<div class="in ${tone(s.r)}">
+<div class="sh"><span>第${no(s.n)}番</span><b>觀音籤</b><span>${fmt(d)}</span></div>
+<div class="top"><div class="rk"><div class="rank${s.r.length>2?' l3':''}">${s.r}</div><small>交易解籤</small></div><div class="verse">${s.v.map(x=>`<span>${x}</span>`).join('')}</div></div>
+<p class="jie">${s.j}</p>
+<dl class="grid"><div><dt>進場</dt><dd>${s.e}</dd></div><div><dt>止盈</dt><dd>${s.o}</dd></div><div><dt>風控</dt><dd>${s.k}</dd></div><div><dt>心態</dt><dd>${s.m}</dd></div></dl>
+<div class="yj"><div class="yi"><i>宜</i><span>${s.y}</span></div><div class="ji"><i>忌</i><span>${s.x}</span></div></div>
+<p class="foot">只談紀律，不是投資建議</p></div>`;
+const show=(n,d,anim)=>{
+ const s=SL[n-1];shown={s,d};
+ const el=$('slip');el.innerHTML=html(s,d);$('wrap').hidden=false;
+ el.classList.remove('open');if(anim&&!RM){void el.offsetWidth;el.classList.add('open')}
+ const isToday=S.draw&&S.draw.date===d&&S.draw.n===n;
+ $('tie').hidden=!(s.r==='凶'&&isToday&&!S.draw.tied);
+ $('tienote').hidden=!(s.r==='凶'&&isToday&&S.draw.tied);
+ $('tienote').textContent='已結在籤架上，把不順留在這裡，今天好好休息。';
+};
+const ui=()=>{
+ const done=S.draw&&S.draw.date===today();
+ $('go').disabled=!!done;
+ $('go').textContent=done?'今日已抽籤・明天再來':'搖籤';
+ if(done)$('msg').textContent=`今天抽到第${no(S.draw.n)}番 ${SL[S.draw.n-1].r}。一天一籤，照著做就好。`;
+ $('hist').innerHTML=S.hist.length?S.hist.map((h,i)=>{const s=SL[h.n-1];return `<li><button type="button" data-i="${i}"><span>${h.d.slice(5).replace('-','/')}</span><span>第${no(h.n)}番・${s.v[0]}</span><span class="r ${tone(s.r)}">${s.r}</span></button></li>`}).join(''):'<li class="empty">還沒有紀錄，抽第一支籤吧。</li>';
+ drawRack();
+};
+const setStick=n=>{const t='第'+no(n)+'番';$('stickTxt').innerHTML=[...t].map((c,i)=>`<tspan x="80" y="${14+i*11.5}">${c}</tspan>`).join('')};
+let busy=false;
+$('go').addEventListener('click',()=>{
+ if(busy)return;const d=today();
+ if(S.draw&&S.draw.date===d){ui();return}
+ busy=true;$('go').disabled=true;$('msg').textContent='誠心搖籤中……';
+ const a=new Uint32Array(1);crypto.getRandomValues(a);const n=1+a[0]%100;
+ setStick(n);const bw=$('bw');bw.classList.remove('out');
+ const finish=()=>{
+  S.draw={date:d,n,tied:false};S.hist.unshift({d,n});S.hist=S.hist.slice(0,120);save();
+  show(n,d,true);ui();busy=false;
+  setTimeout(()=>$('wrap').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}),RM?0:350);
+ };
+ if(RM){bw.classList.add('out');finish();return}
+ bw.classList.add('shake');
+ setTimeout(()=>{bw.classList.remove('shake');bw.classList.add('out');$('msg').textContent=`籤枝出來了：第${no(n)}番`},1350);
+ setTimeout(finish,2500);
+});
+$('hist').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const h=S.hist[+b.dataset.i];show(h.n,h.d,true);$('wrap').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
+$('tie').addEventListener('click',()=>{if(!S.draw)return;S.draw.tied=true;S.tied++;save();ui();show(S.draw.n,S.draw.date,false);document.querySelector('.hero').scrollIntoView({behavior:RM?'auto':'smooth'})});
+const text=(s,d)=>`第${no(s.n)}番 ${s.r}（${fmt(d)}）\n${s.v.join('，')}\n\n${s.j}\n進場：${s.e}\n止盈：${s.o}\n風控：${s.k}\n心態：${s.m}\n宜：${s.y}\n忌：${s.x}\n\n只談紀律，不是投資建議`;
+$('copy').addEventListener('click',()=>{if(!shown)return;const b=$('copy');navigator.clipboard.writeText(text(shown.s,shown.d)).then(()=>{b.textContent='已複製'},()=>{b.textContent='無法複製'}).finally(()=>setTimeout(()=>b.textContent='複製籤文',1800))});
+
+/* image */
+const wrapT=(x,t,w)=>{const out=[];let line='';for(const ch of t){if(x.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out};
+const paint=(x,s,d,draw,H)=>{
+ const W=1080,P=80,IW=W-P*2,red='#d23f2a',ink='#2b1e1a';
+ const rc={t1:'#d23f2a',t2:'#c25420',t3:'#86562f',t4:'#2f2850'}[tone(s.r)];
+ if(draw){
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b1433');g.addColorStop(.6,'#4a2955');g.addColorStop(1,'#a9496a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#f7f0e2';x.fillRect(P,P,IW,H-P*2);
+  x.strokeStyle=red;x.lineWidth=5;x.strokeRect(P+18,P+18,IW-36,H-P*2-36);x.lineWidth=2;x.strokeRect(P+28,P+28,IW-56,H-P*2-56);
+ }
+ const L=P+28,R=W-P-28,CW=R-L;let y=P+28;
+ if(draw){x.fillStyle=red;x.fillRect(L,y,CW,96);x.fillStyle='#fff';x.textBaseline='middle';x.font='600 34px "Noto Serif TC",serif';x.textAlign='left';x.fillText('第'+no(s.n)+'番',L+30,y+48);x.textAlign='right';x.fillText(fmt(d),R-30,y+48);x.textAlign='center';x.font='46px "Yuji Syuku",serif';x.fillText('觀音籤',(L+R)/2,y+50)}
+ y+=96;
+ const topH=420;
+ if(draw){
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle=rc;x.font=(s.r.length>2?'150px':'210px')+' "Yuji Syuku",serif';x.fillText(s.r,L+260,y+topH/2-20);
+  x.fillStyle='#7b6458';x.font='400 30px "Noto Serif TC",serif';x.fillText('交易解籤',L+260,y+topH/2+120);
+  x.fillStyle=ink;x.font='900 52px "Noto Serif TC",serif';
+  s.v.forEach((ln,i)=>{[...ln].forEach((ch,j)=>x.fillText(ch,R-70-i*82,y+70+j*66))});
+  x.strokeStyle='#2b1e1a44';x.lineWidth=2;x.beginPath();x.moveTo(R-70-3*82-50,y+30);x.lineTo(R-70-3*82-50,y+topH-30);x.stroke();
+  x.strokeStyle='#d23f2a77';x.beginPath();x.moveTo(L+20,y+topH);x.lineTo(R-20,y+topH);x.stroke();
+ }
+ y+=topH+50;
+ x.textAlign='left';x.textBaseline='alphabetic';
+ x.font='600 38px "Noto Serif TC",serif';
+ for(const ln of wrapT(x,s.j,CW-80)){y+=56;if(draw){x.fillStyle=ink;x.fillText(ln,L+40,y)}}
+ y+=34;
+ for(const [k,v] of [['進場',s.e],['止盈',s.o],['風控',s.k],['心態',s.m]]){
+  x.font='400 34px "Noto Serif TC",serif';const ls=wrapT(x,v,CW-80-130);
+  y+=50;if(draw){x.fillStyle=red;x.font='600 32px "Noto Serif TC",serif';x.fillText(k,L+40,y);x.fillStyle=ink;x.font='400 34px "Noto Serif TC",serif';ls.forEach((ln,i)=>x.fillText(ln,L+170,y+i*50))}
+  y+=(ls.length-1)*50+16;
+ }
+ y+=40;
+ for(const [k,v,c] of [['宜',s.y,red],['忌',s.x,ink]]){
+  y+=70;if(draw){x.fillStyle=c;x.beginPath();x.arc(L+72,y-12,32,0,7);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='36px "Yuji Syuku",serif';x.fillText(k,L+72,y-10);x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=ink;x.font='600 36px "Noto Serif TC",serif';x.fillText(v,L+124,y)}
+ }
+ y+=80;
+ if(draw){x.textAlign='center';x.fillStyle='#7b6458';x.font='400 26px "Noto Serif TC",serif';x.fillText('只談紀律，不是投資建議・籤詩出自觀音百籤',W/2,y)}
+ return y+28+P;
+};
+$('save').addEventListener('click',async()=>{
+ if(!shown)return;const {s,d}=shown,b=$('save');b.textContent='製作中……';
+ const all=text(s,d)+'第番觀音籤交易解籤年月日宜忌一二三四五六七八九十百0123456789';
+ try{await Promise.all([document.fonts.load('100px "Yuji Syuku"',s.r+'觀音籤宜忌'),document.fonts.load('600 30px "Noto Serif TC"',all),document.fonts.load('400 30px "Noto Serif TC"',all),document.fonts.load('900 30px "Noto Serif TC"',s.v.join(''))])}catch(e){}
+ const c=document.createElement('canvas');c.width=1080;c.height=10;const x=c.getContext('2d');
+ const H=paint(x,s,d,false,0);c.height=H;paint(x,s,d,true,H);
+ $('imgOut').src=c.toDataURL('image/png');$('ov').hidden=false;b.textContent='存成圖片';$('close').focus();
+});
+$('close').addEventListener('click',()=>{$('ov').hidden=true});
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')$('ov').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').hidden=true});
+
+const start=data=>{
+ let t=null;try{t=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(t&&Array.isArray(t.hist))S=t;else if(data&&Array.isArray(data.hist))S=data;
+ S.tied=S.tied|0;
+ ui();
+ if(S.draw&&S.draw.date===today()){setStick(S.draw.n);$('bw').classList.add('out');show(S.draw.n,S.draw.date,false)}
+};
+start({});
+}
+</script>
+</body>
+</html>
