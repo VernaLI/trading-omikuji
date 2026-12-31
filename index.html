@@ -9,118 +9,164 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=Yuji+Syuku&display=swap" rel="stylesheet">
 <style>
-:root{--dusk:#1d1634;--verm:#d23f2a;--vermd:#9e2a1a;--gold:#f2b65a;--washi:#f7f0e2;--ink:#2b1e1a;--mute:#cdbcc9}
+:root{--paper:#f6f2e9;--washi:#fffaf0;--ink:#393d39;--muted:#656b62;--verm:#a24e3e;--vermd:#78392f;--gold:#ad8662;--moss:#748279;--line:#cfc6b5;--mute:#716a60;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .30 0 0 0 0 .23 0 0 0 0 .13 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--dusk);color:#f4eadb;color-scheme:dark;font:16px/1.65 "Noto Serif TC","Songti TC","PMingLiU",serif;overflow-x:clip}
-.hero{position:relative;height:clamp(360px,60vh,580px);overflow:hidden}
-.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ttl{position:absolute;left:max(5vw,16px);top:clamp(14px,4vh,34px);right:16px}
-h1{font:400 clamp(38px,8vw,54px)/1.05 "Yuji Syuku","Noto Serif TC",serif;margin:0;color:#fff3e2;text-shadow:0 2px 14px #1d163499}
-.ttl p{margin:6px 0 0;font-size:14px;color:#f9dcc7;text-shadow:0 1px 8px #1d1634}
-.boxwrap{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);width:clamp(108px,20vw,146px)}
+body{background:var(--paper) var(--grain);color:var(--ink);color-scheme:light;font:16px/1.85 "Noto Serif TC","Songti TC","PMingLiU",serif;overflow-x:clip;letter-spacing:.025em}
+.hero{position:relative;max-width:960px;height:clamp(390px,55vh,495px);margin:0 auto;overflow:hidden;isolation:isolate}
+.scene{position:absolute;left:0;bottom:0;width:100%;height:72%;display:block;pointer-events:none}
+.ttl{position:absolute;left:16px;right:16px;top:32px;text-align:center;z-index:1}
+.ttl::before{content:"KIYOMIZU  /  KYŌTO";display:block;color:var(--verm);font:600 10px/1.5 Georgia,serif;letter-spacing:.25em;margin-bottom:10px}
+h1{font:600 clamp(34px,6.3vw,54px)/1.25 "Noto Serif TC",serif;letter-spacing:.14em;margin:0;color:var(--ink)}
+.ttl p{margin:9px 0 0;font-size:13px;color:var(--muted);letter-spacing:.12em}
+.boxwrap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:clamp(93px,13vw,127px);z-index:2;filter:drop-shadow(2px 6px 3px #6b554018)}
 #box{width:100%;display:block;overflow:visible}
 #boxg{transform-origin:80px 296px;transform-box:view-box}
 .shake #boxg{animation:shake .16s ease-in-out 8 alternate}
-@keyframes shake{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes shake{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 #stick{transform:translateY(80px);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-.out #stick{transform:translateY(-62px)}
-.leaf{animation:fall linear infinite}
-@keyframes fall{from{transform:translate(var(--x),-60px) rotate(0deg)}to{transform:translate(calc(var(--x) + 160px),660px) rotate(620deg)}}
-main{max-width:660px;margin:0 auto;padding:30px max(5vw,16px) 64px}
-.ctrl{text-align:center}
+.out #stick{transform:translateY(-50px)}
+.leaf{animation:drift 9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes drift{from{transform:translate(0,0) rotate(-8deg)}to{transform:translate(7px,13px) rotate(15deg)}}
+main{max-width:690px;margin:0 auto;padding:0 24px 65px}
+.ctrl{text-align:center;padding:18px 0 25px;position:relative}
+.ctrl::before{content:"";display:block;width:46px;height:1px;background:var(--line);margin:0 auto 22px}
 button{font-family:inherit}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 38px;border-radius:999px;border:0;background:var(--verm);color:#fff;font-size:19px;font-weight:600;letter-spacing:.14em;cursor:pointer;box-shadow:0 6px 0 var(--vermd);transition:transform .1s}
-.btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--vermd)}
-.btn:disabled{background:#4c3a5a;box-shadow:none;color:#d8c9d6;cursor:default;letter-spacing:.06em;font-size:16px}
-.ghost{background:transparent;border:1px solid #f2b65a99;color:#f8e3c5;box-shadow:none;min-height:46px;padding:0 20px;font-size:16px;letter-spacing:.04em}
-.ghost:active{transform:none;box-shadow:none}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-#msg{margin:14px 0 0;color:var(--mute);font-size:15px;min-height:1.6em}
-#wrap{margin-top:26px}
-.slip{position:relative;background-color:var(--washi);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink);padding:12px;border-radius:3px;box-shadow:0 22px 50px #0009}
-.slip::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 33%,#3a20100f 33.3%,transparent 33.9%,transparent 66.4%,#3a20100f 66.7%,transparent 67.3%)}
-.in{border:4px double var(--verm);padding:0 0 12px}
-.sh{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--verm);color:#fff;padding:7px 14px;font-size:14px;letter-spacing:.06em}
-.sh b{font:400 22px/1.2 "Yuji Syuku",serif;letter-spacing:.12em}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:16px 14px 14px;border-bottom:1px solid #d23f2a55}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 36px;border-radius:4px 6px 5px 3px;border:1px solid var(--vermd);background:var(--verm) var(--grain);color:#fffaf0;font-size:17px;font-weight:600;letter-spacing:.17em;cursor:pointer;box-shadow:0 3px 0 #7d463020;transition:transform .16s,background-color .16s,box-shadow .16s}
+.btn:hover{background-color:var(--vermd);box-shadow:0 5px 15px #78392f15}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn:disabled{background:#e8e2d6;color:#655e53;border-color:#c8bdac;box-shadow:none;cursor:default;letter-spacing:.05em;font-size:15px}
+.ghost{background:transparent;border:1px solid #b9ae9c;color:var(--ink);box-shadow:none;min-height:44px;padding:0 17px;font-size:14px;letter-spacing:.05em}
+.ghost:hover{background:#e9e2d5;box-shadow:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+#msg{margin:14px auto 0;max-width:420px;color:var(--mute);font-size:14px;min-height:1.6em;line-height:1.8}
+#wrap{margin-top:10px;scroll-margin-top:20px}
+.slip{position:relative;background:var(--washi) var(--grain);color:var(--ink);padding:12px;border:1px solid #d8cebc;border-radius:2px 5px 3px 2px;box-shadow:0 13px 33px #51413312,0 2px 5px #5141330b}
+.in{border:1px solid #b9a991;padding:0 0 18px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#eae0ce80;color:var(--vermd);padding:9px 14px;border-bottom:1px solid #cbbb9f;font-size:13px;letter-spacing:.03em}
+.sh b{font:600 18px/1.3 "Noto Serif TC",serif;letter-spacing:.12em}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:22px 18px;border-bottom:1px solid #cbbb9f}
 .rk{text-align:center}
-.rank{font:400 clamp(76px,21vw,124px)/1 "Yuji Syuku",serif;color:var(--verm)}
-.rank.l3{font-size:clamp(54px,14vw,86px)}
-.t2 .rank{color:#c25420}.t3 .rank{color:#86562f}.t4 .rank{color:#2f2850}
-.rk small{display:block;margin-top:8px;font-size:13px;color:#7b6458;letter-spacing:.08em}
-.verse{writing-mode:vertical-rl;display:flex;gap:2px;font-weight:900;font-size:clamp(19px,5vw,24px);line-height:1.75;letter-spacing:.2em;padding:6px 10px;border-inline:1px solid #2b1e1a33}
+.rank{font:400 clamp(52px,12vw,96px)/1.1 "Yuji Syuku","Noto Serif TC",serif;color:var(--verm);white-space:nowrap}
+.rank.l3{font-size:clamp(38px,9.5vw,68px)}
+.t2 .rank{color:#966346}.t3 .rank{color:#6c7c6e}.t4 .rank{color:#4e5b61}
+.rk small{display:block;margin-top:10px;font-size:11px;color:#736759;letter-spacing:.19em}
+.verse{writing-mode:vertical-rl;display:flex;gap:2px;font-weight:600;font-size:clamp(18px,4.8vw,24px);line-height:1.62;letter-spacing:.17em;padding:5px 10px;border-inline:1px solid #b9a991}
 .verse span{display:block}
-.jie{margin:14px 16px 4px;font-size:17px;font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin:10px 16px 0}
-.grid div{border-top:1px solid #2b1e1a26;padding-top:7px}
-.grid dt{color:var(--verm);font-weight:600;font-size:14px;letter-spacing:.12em}
-.grid dd{margin:1px 0 0}
-.yj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 16px 0}
+.jie{margin:22px 20px 10px;font-size:16px;font-weight:600;line-height:1.9}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin:14px 20px 0}
+.grid div{border-top:1px solid #d5caba;padding-top:9px}
+.grid dt{color:var(--verm);font-weight:600;font-size:13px;letter-spacing:.12em}
+.grid dd{margin:2px 0 0;font-size:15px}
+.yj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 20px 0}
 .yj div{display:flex;gap:10px;align-items:center}
-.yj i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:normal 21px "Yuji Syuku",serif;color:#fff;background:var(--verm)}
-.yj .ji i{background:var(--ink)}
-.foot{margin:14px 16px 0;padding-top:9px;border-top:1px solid #2b1e1a26;font-size:13px;color:#6d5a52;text-align:center}
-@media(max-width:440px){.grid,.yj{grid-template-columns:minmax(0,1fr)}}
-.open{animation:unfold 1s cubic-bezier(.2,.7,.2,1) both}
-@keyframes unfold{from{clip-path:inset(0 0 100% 0);transform:translateY(-30px) scale(.95);opacity:.3}55%{opacity:1}to{clip-path:inset(0 0 -40px 0);transform:none}}
+.yj i{flex:none;width:34px;height:34px;border-radius:50% 47% 49% 45%;display:grid;place-items:center;font:normal 19px "Yuji Syuku","Noto Serif TC",serif;color:#fffaf0;background:var(--verm)}
+.yj .ji i{background:#65756a}
+.foot{margin:22px 20px 0;padding-top:10px;border-top:1px solid #d5caba;font-size:12px;color:#736759;text-align:center}
+.open{animation:unfold .85s cubic-bezier(.2,.7,.2,1) both}
+@keyframes unfold{from{clip-path:inset(0 0 100% 0);transform:translateY(-15px) scale(.985);opacity:.25}55%{opacity:1}to{clip-path:inset(0 0 -40px 0);transform:none}}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
 .tienote{text-align:center;color:var(--mute);font-size:14px;margin:10px 0 0}
-h2{font:400 26px/1.2 "Yuji Syuku","Noto Serif TC",serif;margin:46px 0 10px;color:#fff1dd}
-.hist{list-style:none;margin:0;padding:0;border-top:1px solid #ffffff1f}
-.hist button{width:100%;display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:8px 4px;background:none;border:0;border-bottom:1px solid #ffffff1f;color:#f4eadb;font-size:16px;text-align:start;cursor:pointer}
-.hist button:hover{background:#ffffff0d}
-.hist .r{font:400 20px "Yuji Syuku",serif;color:#ff9a7e}
-.hist .r.t4{color:#a9a3d6}
-.empty{color:var(--mute);font-size:15px}
-.note{margin-top:40px;font-size:13px;color:#a897ab;line-height:1.7}
-.ov{position:fixed;inset:0;z-index:9;background:#120d22ee;display:grid;place-items:center;padding:20px}
+h2{font:600 21px/1.5 "Noto Serif TC",serif;margin:34px 0 12px;color:var(--ink);letter-spacing:.07em}
+h2::before{content:"";display:inline-block;width:8px;height:8px;background:var(--verm);border-radius:50% 44% 48% 40%;margin:0 10px 3px 0}
+.hist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.hist button{width:100%;display:grid;grid-template-columns:3.5em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:9px 4px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px;text-align:start;cursor:pointer}
+.hist button:hover{background:#e6ded080}
+.hist .r{font:400 19px "Yuji Syuku","Noto Serif TC",serif;color:var(--verm);white-space:nowrap}
+.hist .r.t4{color:#4e5b61}
+.empty{color:var(--mute);font-size:14px;padding:15px 0}
+.note{margin-top:34px;font-size:12px;color:#736e65;line-height:1.85;border-top:1px solid #d5caba;padding-top:17px}
+.ov{position:fixed;inset:0;z-index:9;background:#35352ddc;display:grid;place-items:center;padding:16px}
 .ov figure{margin:0;max-width:440px;text-align:center}
-.ov img{max-width:100%;max-height:72vh;border-radius:4px;box-shadow:0 10px 40px #000a}
-.ov figcaption{margin:12px 0;color:#f4eadb;font-size:15px}
+.ov img{max-width:100%;max-height:72vh;border-radius:2px;box-shadow:0 10px 40px #0003}
+.ov figcaption{margin:12px 0;color:#fffaf0;font-size:14px}
+.ov .ghost{color:#fffaf0;border-color:#e4dbc8}.ov .ghost:hover{background:#625e51}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.leaf{display:none}.shake #boxg,.open{animation:none}#stick{transition:none}}
+@media(max-width:500px){
+.hero{height:360px}.ttl{top:25px}.ttl p{font-size:12px;letter-spacing:.07em}.boxwrap{width:91px;bottom:8px}.scene{height:67%}
+main{padding:0 16px 42px}.ctrl{padding-top:12px}.ctrl::before{margin-bottom:16px}
+.slip{padding:8px}.sh{padding:8px 7px;font-size:11px;gap:4px}.sh b{font-size:16px;white-space:nowrap}.top{padding:17px 8px;gap:4px}.verse{padding:4px 5px;line-height:1.5}
+.jie{margin:17px 12px 8px}.grid,.yj{grid-template-columns:minmax(0,1fr);margin-left:12px;margin-right:12px}.foot{margin-left:12px;margin-right:12px}
+}
+@media(max-width:350px){.hero{height:330px}.rank{font-size:45px}.rank.l3{font-size:32px}.verse{font-size:17px}.sh b{font-size:14px}.sh{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.leaf,.shake #boxg,.open{animation:none}#stick{transition:none}}
 </style>
 </head>
 <body>
 <header class="hero">
-<svg class="scene" id="scene" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<svg class="scene" id="scene" viewBox="0 0 800 330" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1433"/><stop offset=".38" stop-color="#4a2955"/><stop offset=".62" stop-color="#a9496a"/><stop offset=".78" stop-color="#e9825a"/><stop offset=".9" stop-color="#f7bf78"/></linearGradient>
-<radialGradient id="sun"><stop offset="0" stop-color="#fff0c8"/><stop offset=".35" stop-color="#ffcf8a" stop-opacity=".85"/><stop offset="1" stop-color="#ff9e6a" stop-opacity="0"/></radialGradient>
-<linearGradient id="city" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d4466"/><stop offset="1" stop-color="#42284d"/></linearGradient>
-<linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a06a40"/><stop offset="1" stop-color="#6d4428"/></linearGradient>
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="papergrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .26 0 0 0 0 .18 0 0 0 0 .10 0 0 0 .14 0"/></filter>
+  <clipPath id="print"><path d="M71 105 Q82 45 171 27 Q332 5 480 29 Q681 21 737 111 Q773 193 714 278 Q630 320 412 318 Q184 326 88 280 Q36 237 71 105Z"/></clipPath>
+  <path id="maple" d="M0 -11 L3 -3 10 -7 7 0 11 4 4 4 4 10 0 6 -5 10 -4 3 -11 3 -7 -2 -10 -7 -3 -4Z"/>
 </defs>
-<rect width="1200" height="620" fill="url(#sky)"/>
-<circle cx="520" cy="425" r="190" fill="url(#sun)"/>
-<circle cx="520" cy="425" r="46" fill="#fff1cf" opacity=".9"/>
-<path d="M0 430 Q120 372 260 404 T520 392 T800 378 T1040 398 T1200 386 V620 H0Z" fill="#8a4b6b" opacity=".75"/>
-<path d="M0 452 Q180 408 360 436 T720 424 T1200 440 V620 H0Z" fill="url(#city)"/>
-<g id="lights" fill="#ffd690"></g>
-<path d="M0 500 Q150 462 300 482 Q420 498 520 470 L640 520 L660 620 H0Z" fill="#2b1c35"/>
-<path d="M560 620 L610 500 Q760 520 900 508 Q1060 496 1200 520 V620Z" fill="#251831"/>
-<g id="pagoda"></g>
-<g id="stage"></g>
-<g id="maples"></g>
-<g id="rack"></g>
-<g id="leaves"></g>
+<g clip-path="url(#print)">
+ <path d="M35 6 L765 0 V332 H35Z" fill="#eae8de" opacity=".63"/>
+ <circle cx="564" cy="86" r="38" fill="#cfae8c" opacity=".55"/>
+ <g filter="url(#rough)">
+  <path d="M34 195 Q108 145 171 154 Q227 122 287 148 Q365 111 446 153 Q540 112 608 148 Q695 115 775 165 L775 330 H34Z" fill="#bac3b8" opacity=".78"/>
+  <path d="M35 228 Q108 170 193 194 Q268 161 349 198 Q430 165 511 199 Q620 162 771 224 L773 335 H35Z" fill="#a1afa0" opacity=".73"/>
+  <path d="M34 280 Q140 225 231 249 Q308 232 400 268 Q499 229 570 244 Q659 222 770 278 V330 H34Z" fill="#d4c6a9"/>
+  <!-- Kyoto three-storey pagoda, restrained woodblock shapes -->
+  <g transform="translate(218 80)">
+   <path d="M-65 184 H66 L59 193 H-61Z" fill="#897761"/>
+   <path d="M-36 121 H36 V184 H-36Z" fill="#ae6150"/>
+   <path d="M-28 132 H28 V181 H-28Z" fill="#d0b08b"/>
+   <path d="M-17 141 H16 V183 H-17Z" fill="#655e50"/>
+   <path d="M-62 127 Q-30 129 0 113 Q32 128 62 127 L37 110 H-37Z" fill="#545d56"/>
+   <path d="M-27 79 H27 V114 H-27Z" fill="#af6855"/>
+   <path d="M-15 87 H15 V112 H-15Z" fill="#d7c3a0"/>
+   <path d="M-51 84 Q-25 88 0 72 Q24 87 51 84 L31 67 H-31Z" fill="#545d56"/>
+   <path d="M-21 42 H21 V72 H-21Z" fill="#b36b59"/>
+   <path d="M-10 50 H10 V72 H-10Z" fill="#d7c3a0"/>
+   <path d="M-43 47 Q-23 49 0 28 Q23 49 43 47 L21 30 0 22 -21 30Z" fill="#545d56"/>
+   <path d="M0 24 V-13 M-8 15 H8 M-6 7 H6 M-4 -1 H4" stroke="#7a7560" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+   <path d="M-35 135 H35 M-26 92 H26 M-21 53 H21" stroke="#8e5143" stroke-width="2.2" fill="none"/>
+  </g>
+  <!-- Kiyomizu-dera's veranda and timber supports -->
+  <g transform="translate(472 140)">
+   <path d="M5 129 L232 129 L244 143 H0Z" fill="#88755e"/>
+   <path d="M22 69 L218 69 L218 122 L22 122Z" fill="#c1ad89"/>
+   <path d="M31 77 H209 V115 H31Z" fill="#e6d5b3"/>
+   <path d="M28 73 V124 M60 73 V124 M91 73 V124 M122 73 V124 M153 73 V124 M183 73 V124 M212 73 V124" stroke="#a35e4e" stroke-width="5" fill="none"/>
+   <path d="M4 75 Q47 74 116 52 Q185 74 235 75 L204 45 Q116 20 36 45Z" fill="#646c61"/>
+   <path d="M36 45 Q116 25 204 45 L174 25 Q115 12 66 25Z" fill="#535d55"/>
+   <path d="M66 25 116 3 174 25Z" fill="#606a5f"/>
+   <path d="M11 127 H234 M17 112 H228 M17 112 V127 M35 112 V127 M54 112 V127 M73 112 V127 M92 112 V127 M111 112 V127 M130 112 V127 M149 112 V127 M168 112 V127 M187 112 V127 M206 112 V127 M225 112 V127" stroke="#8c6c52" stroke-width="3" fill="none"/>
+   <path d="M25 138 V220 M64 138 V213 M103 138 V213 M142 138 V218 M181 138 V220 M219 138 V231 M17 161 H225 M17 190 H225 M28 144 L64 190 M65 144 L103 190 M104 144 L142 190 M143 144 L181 190 M182 144 L219 190" stroke="#8d795f" stroke-width="4.4" fill="none"/>
+  </g>
+  <path d="M36 294 Q88 265 135 281 Q189 259 254 291 Q341 300 414 294 Q514 271 573 296 Q674 268 774 292 V340 H36Z" fill="#e1d5ba"/>
+  <!-- a few brush-shaped branches and maple leaves -->
+  <path d="M66 64 Q123 80 174 111 M115 82 Q132 57 151 45 M143 93 Q146 118 162 137" stroke="#82715e" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <g fill="#a8604e">
+   <use href="#maple" transform="translate(86 67) rotate(-25) scale(1.3)"/><use href="#maple" transform="translate(113 81) rotate(30) scale(1.1)"/><use href="#maple" transform="translate(138 62) rotate(-8)"/><use href="#maple" transform="translate(155 44) rotate(22) scale(1.2)"/><use href="#maple" transform="translate(171 111) rotate(17) scale(1.2)"/><use href="#maple" transform="translate(163 138) rotate(-28)"/>
+  </g>
+  <g fill="#bc9270"><use href="#maple" transform="translate(94 94) rotate(10)"/><use href="#maple" transform="translate(127 112) rotate(35)"/><use href="#maple" transform="translate(180 81) rotate(19) scale(.85)"/><use href="#maple" transform="translate(684 274) rotate(35)"/><use href="#maple" transform="translate(113 294) rotate(55) scale(.8)"/></g>
+  <path d="M742 87 Q711 109 666 119 M708 104 Q684 89 677 80" stroke="#82715e" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <g fill="#b4775d"><use href="#maple" transform="translate(731 89) rotate(-45) scale(1.2)"/><use href="#maple" transform="translate(710 106) rotate(28)"/><use href="#maple" transform="translate(680 80) rotate(-20)"/><use href="#maple" transform="translate(665 119) rotate(25) scale(1.2)"/></g>
+  <g fill="#a8604e" opacity=".85"><g transform="translate(314 145)"><use class="leaf" href="#maple" transform="scale(.65)"/></g><g transform="translate(605 120)"><use class="leaf" href="#maple" transform="scale(.6)" style="animation-delay:-4s"/></g></g>
+ </g>
+ <g id="rack" transform="translate(288 44) scale(.49)"></g>
+ <rect width="800" height="330" filter="url(#papergrain)" opacity=".6" pointer-events="none"/>
+</g>
 </svg>
 <div class="ttl"><h1>交易抽籤</h1><p>觀音百籤・京都清水寺為靈感</p></div>
 <div class="boxwrap" id="bw">
 <svg id="box" viewBox="0 0 160 300" role="img" aria-label="六角籤筒">
 <g id="boxg">
-<ellipse cx="80" cy="294" rx="70" ry="9" fill="#00000055"/>
-<polygon points="20,38 80,20 140,38 140,48 80,30 20,48" fill="#5b3420"/>
-<polygon points="20,38 50,26 110,26 140,38 110,50 50,50" fill="#c88a54"/>
-<ellipse cx="80" cy="38" rx="9" ry="4.5" fill="#1a0f0a"/>
-<g id="stick"><rect x="74.5" y="0" width="11" height="200" rx="2" fill="#efdcb8"/><rect x="74.5" y="0" width="4" height="200" fill="#fff4de"/><text id="stickTxt" font-family="Yuji Syuku,serif" font-size="10.5" fill="#3a1d12" text-anchor="middle"></text></g>
-<polygon points="20,38 50,50 50,290 20,276" fill="#d39a62"/>
-<polygon points="50,50 110,50 110,290 50,290" fill="#b2733f"/>
-<polygon points="110,50 140,38 140,276 110,290" fill="#8a532d"/>
-<polygon points="20,52 50,64 50,78 20,66" fill="#e2563a"/><polygon points="50,64 110,64 110,78 50,78" fill="#c9381f"/><polygon points="110,64 140,52 140,66 110,78" fill="#9e2a1a"/>
-<polygon points="20,248 50,260 50,274 20,262" fill="#e2563a"/><polygon points="50,260 110,260 110,274 50,274" fill="#c9381f"/><polygon points="110,260 140,248 140,262 110,274" fill="#9e2a1a"/>
-<rect x="62" y="96" width="36" height="138" fill="#f6eedd"/><rect x="62" y="96" width="36" height="138" fill="none" stroke="#c9381f" stroke-width="2"/>
-<g font-family="Yuji Syuku,serif" font-size="26" fill="#2b1e1a" text-anchor="middle"><text x="80" y="132">交</text><text x="80" y="172">易</text><text x="80" y="212">籤</text></g>
+<ellipse cx="80" cy="294" rx="70" ry="9" fill="#6c5d4930"/>
+<polygon points="20,38 80,20 140,38 140,48 80,30 20,48" fill="#82745d"/>
+<polygon points="20,38 50,26 110,26 140,38 110,50 50,50" fill="#d7c5a2"/>
+<ellipse cx="80" cy="38" rx="9" ry="4.5" fill="#48483e"/>
+<g id="stick"><rect x="74.5" y="0" width="11" height="200" rx="2" fill="#e9d7b3"/><rect x="74.5" y="0" width="4" height="200" fill="#fdf4dc"/><text id="stickTxt" font-family="Yuji Syuku,serif" font-size="10.5" fill="#4e483d" text-anchor="middle"></text></g>
+<polygon points="20,38 50,50 50,290 20,276" fill="#dfc7a0"/>
+<polygon points="50,50 110,50 110,290 50,290" fill="#c7a980"/>
+<polygon points="110,50 140,38 140,276 110,290" fill="#a28c6d"/>
+<polygon points="20,52 50,64 50,78 20,66" fill="#bc7b66"/><polygon points="50,64 110,64 110,78 50,78" fill="#a45c49"/><polygon points="110,64 140,52 140,66 110,78" fill="#8e5144"/>
+<polygon points="20,248 50,260 50,274 20,262" fill="#bc7b66"/><polygon points="50,260 110,260 110,274 50,274" fill="#a45c49"/><polygon points="110,260 140,248 140,262 110,274" fill="#8e5144"/>
+<rect x="62" y="96" width="36" height="138" fill="#f8eed8"/><rect x="62" y="96" width="36" height="138" fill="none" stroke="#a45c49" stroke-width="2"/>
+<g font-family="Yuji Syuku,serif" font-size="26" fill="#45493e" text-anchor="middle"><text x="80" y="132">交</text><text x="80" y="172">易</text><text x="80" y="212">籤</text></g>
 </g>
 </svg>
 </div>
@@ -262,60 +308,12 @@ let S={draw:null,hist:[],tied:0};
 let shown=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-/* scene */
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-$('lights').innerHTML=Array.from({length:120},()=>{const x=rnd()*1200,y=448+rnd()*46;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.8+rnd()*1.6).toFixed(1)}" opacity="${(0.4+rnd()*0.6).toFixed(2)}"/>`}).join('');
-{
- let s='',cx=380,y=486;
- s+=`<rect x="${cx-62}" y="${y}" width="124" height="12" fill="#5a4448"/><rect x="${cx-54}" y="${y-8}" width="108" height="9" fill="#74595a"/>`;y-=8;
- for(const [bw,h,W] of [[56,46,90],[48,40,78],[40,34,66]]){
-  const ry=y-h;
-  s+=`<rect x="${cx-bw/2}" y="${ry}" width="${bw}" height="${h}" fill="#b8321c"/><rect x="${cx-bw/2}" y="${ry}" width="${bw*0.45}" height="${h}" fill="#de5236"/>`;
-  s+=`<rect x="${cx-bw/2+6}" y="${ry+8}" width="${bw-12}" height="${h-12}" fill="none" stroke="#f0b35a" stroke-width="1.4" opacity=".7"/><rect x="${cx-6}" y="${ry+12}" width="12" height="${h-16}" fill="#3a1812"/>`;
-  s+=`<path d="M${cx-W} ${ry-8} Q${cx-W*0.55} ${ry+4} ${cx} ${ry+2} Q${cx+W*0.55} ${ry+4} ${cx+W} ${ry-8} L${cx+W*0.62} ${ry-14} L${cx-W*0.62} ${ry-14}Z" fill="#2c1f22"/>`;
-  s+=`<path d="M${cx-W} ${ry-8} Q${cx-W*0.55} ${ry+4} ${cx} ${ry+2}" fill="none" stroke="#c9381f" stroke-width="2.5"/>`;
-  s+=`<path d="M${cx-W*0.62} ${ry-14} L${cx+W*0.62} ${ry-14} L${cx+W*0.42} ${ry-24} L${cx-W*0.42} ${ry-24}Z" fill="#3d2c2e"/>`;
-  y=ry-24;
- }
- s+=`<line x1="${cx}" y1="${y}" x2="${cx}" y2="${y-78}" stroke="#d9a441" stroke-width="3.5"/>`;
- for(let i=0;i<6;i++)s+=`<ellipse cx="${cx}" cy="${y-14-i*9}" rx="${7-i*0.5}" ry="2" fill="#d9a441"/>`;
- s+=`<circle cx="${cx}" cy="${y-82}" r="4.5" fill="#f0c25a"/>`;
- $('pagoda').innerHTML=s;
-}
-{
- let s='';
- for(let x=616;x<=1036;x+=30)s+=`<rect x="${x-3}" y="434" width="7" height="190" fill="url(#wood)"/>`;
- for(const y of [468,504,540,576])s+=`<rect x="604" y="${y}" width="446" height="6" fill="#7a4c2d"/><rect x="604" y="${y}" width="446" height="2" fill="#b27a4b"/>`;
- s+=`<rect x="596" y="420" width="462" height="15" fill="#8b5a36"/><rect x="596" y="420" width="462" height="4" fill="#d19a63"/>`;
- s+=`<rect x="596" y="404" width="462" height="4" fill="#6b4126"/>`;
- for(let x=600;x<=1056;x+=19)s+=`<rect x="${x}" y="404" width="3" height="17" fill="#6b4126"/>`;
- s+=`<rect x="664" y="342" width="306" height="80" fill="#5b2c1d"/>`;
- for(let x=664;x<=970;x+=34)s+=`<rect x="${x}" y="342" width="7" height="80" fill="#c9381f"/>`;
- for(let x=671;x<960;x+=34)s+=`<rect x="${x+3}" y="356" width="21" height="50" fill="#f6c983" opacity=".85"/>`;
- s+=`<path d="M612 350 Q817 322 1022 350 L972 286 Q817 268 662 286 Z" fill="#33262a"/>`;
- s+=`<path d="M612 350 Q817 322 1022 350" fill="none" stroke="#5b4548" stroke-width="3"/>`;
- s+=`<path d="M662 286 Q817 268 972 286 L900 262 Q817 252 734 262Z" fill="#2a1f22"/>`;
- s+=`<path d="M760 262 L817 236 L874 262Z" fill="#3d2d30"/><path d="M780 262 L817 246 L854 262" fill="none" stroke="#d9a441" stroke-width="2"/>`;
- for(const x of [700,780,860,940])s+=`<g><line x1="${x}" y1="350" x2="${x}" y2="362" stroke="#2a1f22" stroke-width="1.5"/><ellipse cx="${x}" cy="372" rx="8" ry="11" fill="#ffb15e"/><ellipse cx="${x}" cy="372" rx="4" ry="8" fill="#ffe3a8"/></g>`;
- $('stage').innerHTML=s;
-}
-{
- const C=['#6b1f1c','#8e2318','#b52a1a','#d23f2a','#e8602c','#f2913a','#f6b74a'];
- const blobs=[];
- const add=(x0,x1,y0,y1,n,r0,r1)=>{for(let i=0;i<n;i++)blobs.push([x0+rnd()*(x1-x0),y0+rnd()*(y1-y0),r0+rnd()*(r1-r0)])};
- add(0,560,470,600,46,20,46);add(1040,1200,450,600,22,22,48);add(0,1200,585,640,60,22,44);add(1080,1240,-30,110,26,24,54);add(-40,120,-30,60,10,20,40);
- blobs.sort((a,b)=>a[1]-b[1]);
- let s=`<path d="M1200 40 Q1120 70 1060 60 Q1010 54 980 80" fill="none" stroke="#2a1716" stroke-width="7" stroke-linecap="round"/>`;
- s+=blobs.map(([x,y,r])=>{const c=C[Math.floor(rnd()*C.length)];return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(0)}" fill="${c}"/><circle cx="${(x-r*0.3).toFixed(0)}" cy="${(y-r*0.3).toFixed(0)}" r="${(r*0.45).toFixed(0)}" fill="#ffd08a" opacity=".16"/>`}).join('');
- $('maples').innerHTML=s;
- const leaf='M0 -9 L2.5 -3 L9 -4 L4.5 1 L7 7 L0 3.5 L-7 7 L-4.5 1 L-9 -4 L-2.5 -3Z';
- $('leaves').innerHTML=Array.from({length:12},(_,i)=>`<g class="leaf" style="--x:${(rnd()*1100).toFixed(0)}px;animation-duration:${(9+rnd()*9).toFixed(1)}s;animation-delay:-${(rnd()*15).toFixed(1)}s"><path d="${leaf}" fill="${C[3+i%4]}"/></g>`).join('');
-}
+/* scene — static paper illustration; only the tied-slip rack is dynamic */
 const drawRack=()=>{
- let s=`<rect x="742" y="520" width="6" height="96" fill="#3a2618"/><rect x="930" y="520" width="6" height="96" fill="#3a2618"/><line x1="745" y1="534" x2="933" y2="534" stroke="#c9a77a" stroke-width="2"/><line x1="745" y1="562" x2="933" y2="562" stroke="#c9a77a" stroke-width="2"/>`;
+ let s=`<rect x="742" y="520" width="6" height="96" fill="#82715e"/><rect x="930" y="520" width="6" height="96" fill="#82715e"/><line x1="745" y1="534" x2="933" y2="534" stroke="#b5a58e" stroke-width="2"/><line x1="745" y1="562" x2="933" y2="562" stroke="#b5a58e" stroke-width="2"/>`;
  let r=11;const sr=()=>(r=(r*16807)%2147483647)/2147483647;
  const n=Math.min(7+S.tied,30);
- for(let i=0;i<n;i++){const row=i%2,x=754+((i*37)%170),y=row?562:534,a=(sr()*24-12).toFixed(0);s+=`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-3.5" y="-2" width="7" height="22" fill="${i>=7?'#fff7e8':'#efe4cf'}"/><rect x="-5" y="-3" width="10" height="4" fill="#fff"/></g>`}
+ for(let i=0;i<n;i++){const row=i%2,x=754+((i*37)%170),y=row?562:534,a=(sr()*24-12).toFixed(0);s+=`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-3.5" y="-2" width="7" height="22" fill="${i>=7?'#fffaf0':'#ede2ca'}"/><rect x="-5" y="-3" width="10" height="4" fill="#fff"/></g>`}
  $('rack').innerHTML=s;
 };
 
@@ -370,24 +368,24 @@ $('copy').addEventListener('click',()=>{if(!shown)return;const b=$('copy');navig
 /* image */
 const wrapT=(x,t,w)=>{const out=[];let line='';for(const ch of t){if(x.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out};
 const paint=(x,s,d,draw,H)=>{
- const W=1080,P=80,IW=W-P*2,red='#d23f2a',ink='#2b1e1a';
- const rc={t1:'#d23f2a',t2:'#c25420',t3:'#86562f',t4:'#2f2850'}[tone(s.r)];
+ const W=1080,P=80,IW=W-P*2,red='#a24e3e',ink='#393d39';
+ const rc={t1:'#a24e3e',t2:'#966346',t3:'#6c7c6e',t4:'#4e5b61'}[tone(s.r)];
  if(draw){
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b1433');g.addColorStop(.6,'#4a2955');g.addColorStop(1,'#a9496a');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.fillStyle='#f7f0e2';x.fillRect(P,P,IW,H-P*2);
-  x.strokeStyle=red;x.lineWidth=5;x.strokeRect(P+18,P+18,IW-36,H-P*2-36);x.lineWidth=2;x.strokeRect(P+28,P+28,IW-56,H-P*2-56);
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#e9e4d9');g.addColorStop(.6,'#f6f2e9');g.addColorStop(1,'#dfd6c3');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#fffaf0';x.fillRect(P,P,IW,H-P*2);
+  x.strokeStyle=red;x.lineWidth=2;x.strokeRect(P+18,P+18,IW-36,H-P*2-36);x.lineWidth=1;x.strokeRect(P+28,P+28,IW-56,H-P*2-56);
  }
  const L=P+28,R=W-P-28,CW=R-L;let y=P+28;
- if(draw){x.fillStyle=red;x.fillRect(L,y,CW,96);x.fillStyle='#fff';x.textBaseline='middle';x.font='600 34px "Noto Serif TC",serif';x.textAlign='left';x.fillText('第'+no(s.n)+'番',L+30,y+48);x.textAlign='right';x.fillText(fmt(d),R-30,y+48);x.textAlign='center';x.font='46px "Yuji Syuku",serif';x.fillText('觀音籤',(L+R)/2,y+50)}
+ if(draw){x.fillStyle='#eae0ce';x.fillRect(L,y,CW,96);x.fillStyle='#78392f';x.textBaseline='middle';x.font='600 34px "Noto Serif TC",serif';x.textAlign='left';x.fillText('第'+no(s.n)+'番',L+30,y+48);x.textAlign='right';x.fillText(fmt(d),R-30,y+48);x.textAlign='center';x.font='46px "Yuji Syuku",serif';x.fillText('觀音籤',(L+R)/2,y+50)}
  y+=96;
  const topH=420;
  if(draw){
   x.textAlign='center';x.textBaseline='middle';x.fillStyle=rc;x.font=(s.r.length>2?'150px':'210px')+' "Yuji Syuku",serif';x.fillText(s.r,L+260,y+topH/2-20);
-  x.fillStyle='#7b6458';x.font='400 30px "Noto Serif TC",serif';x.fillText('交易解籤',L+260,y+topH/2+120);
-  x.fillStyle=ink;x.font='900 52px "Noto Serif TC",serif';
+  x.fillStyle='#736759';x.font='400 30px "Noto Serif TC",serif';x.fillText('交易解籤',L+260,y+topH/2+120);
+  x.fillStyle=ink;x.font='600 52px "Noto Serif TC",serif';
   s.v.forEach((ln,i)=>{[...ln].forEach((ch,j)=>x.fillText(ch,R-70-i*82,y+70+j*66))});
-  x.strokeStyle='#2b1e1a44';x.lineWidth=2;x.beginPath();x.moveTo(R-70-3*82-50,y+30);x.lineTo(R-70-3*82-50,y+topH-30);x.stroke();
-  x.strokeStyle='#d23f2a77';x.beginPath();x.moveTo(L+20,y+topH);x.lineTo(R-20,y+topH);x.stroke();
+  x.strokeStyle='#393d3944';x.lineWidth=2;x.beginPath();x.moveTo(R-70-3*82-50,y+30);x.lineTo(R-70-3*82-50,y+topH-30);x.stroke();
+  x.strokeStyle='#a24e3e77';x.beginPath();x.moveTo(L+20,y+topH);x.lineTo(R-20,y+topH);x.stroke();
  }
  y+=topH+50;
  x.textAlign='left';x.textBaseline='alphabetic';
@@ -400,11 +398,11 @@ const paint=(x,s,d,draw,H)=>{
   y+=(ls.length-1)*50+16;
  }
  y+=40;
- for(const [k,v,c] of [['宜',s.y,red],['忌',s.x,ink]]){
+ for(const [k,v,c] of [['宜',s.y,red],['忌',s.x,'#65756a']]){
   y+=70;if(draw){x.fillStyle=c;x.beginPath();x.arc(L+72,y-12,32,0,7);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='36px "Yuji Syuku",serif';x.fillText(k,L+72,y-10);x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=ink;x.font='600 36px "Noto Serif TC",serif';x.fillText(v,L+124,y)}
  }
  y+=80;
- if(draw){x.textAlign='center';x.fillStyle='#7b6458';x.font='400 26px "Noto Serif TC",serif';x.fillText('只談紀律，不是投資建議・籤詩出自觀音百籤',W/2,y)}
+ if(draw){x.textAlign='center';x.fillStyle='#736759';x.font='400 26px "Noto Serif TC",serif';x.fillText('只談紀律，不是投資建議・籤詩出自觀音百籤',W/2,y)}
  return y+28+P;
 };
 $('save').addEventListener('click',async()=>{
